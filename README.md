@@ -1,5 +1,7 @@
 # Typeshala (working title)
 
+**Download the latest release:** https://typeshala.abhishekgaire.com.np/ (Windows, macOS, Linux)
+
 [![release](https://img.shields.io/github/v/release/Abhishek-Gaire/typeshala)](https://github.com/Abhishek-Gaire/typeshala/releases)
 [![license](https://img.shields.io/github/license/Abhishek-Gaire/typeshala)](./LICENSE)
 [![downloads](https://img.shields.io/github/downloads/Abhishek-Gaire/typeshala/total)](https://github.com/Abhishek-Gaire/typeshala/releases)
