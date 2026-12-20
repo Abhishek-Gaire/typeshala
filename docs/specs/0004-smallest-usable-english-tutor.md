@@ -165,5 +165,5 @@ None. No new env vars or secrets.
 
 ## Follow-up
 
-- [ ] Structured lessons plus progression spec will add order plus bests plus unlock rules on this loop.
-- [ ] Nepali layouts will reuse scoring plus session state with new prompts and key maps.
+- [x] Structured lessons plus progression spec will add order plus bests plus unlock rules on this loop. → spec 0005
+- [x] Nepali layouts will reuse scoring plus session state with new prompts and key maps. → specs 0006, 0007

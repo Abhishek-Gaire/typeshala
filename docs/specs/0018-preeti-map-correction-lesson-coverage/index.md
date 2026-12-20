@@ -67,6 +67,6 @@ Skateboard ordering (thinnest usable whole first, then grow): the map correction
 
 ## Follow-up
 
-- [ ] Enroll a scope row for 0018 so status mirrors the build lifecycle (spec stays Proposed until linked).
-- [ ] Review the chart `S` row and the `X`, `N`, `i`, `I` reference rows in a later step; all look like misreads or gaps in the transcription and sit outside this spec.
+- [x] Enroll a scope row for 0018 so status mirrors the build lifecycle (spec stays Proposed until linked). → scope row 19
+- [x] Review the chart `S` row and the `X`, `N`, `i`, `I` reference rows in a later step; all look like misreads or gaps in the transcription and sit outside this spec. → documented in `preeti-keymap-differences.md`
 - [ ] Shift key drill groups stay deferred; Category A covers the units through lessons only by explicit scope choice.

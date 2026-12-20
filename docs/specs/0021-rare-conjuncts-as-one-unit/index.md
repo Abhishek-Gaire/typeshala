@@ -393,7 +393,7 @@ last.
       enough to deserve their own decision. Note that none of them is a map row
       today either, so that decision also changes the All row content the same
       way this one does.
-- [ ] Correct spec 0020's claim that `स्व` (`:j`), `स्त्र` (`;q`), and `द्र`
+- [x] Correct spec 0020's claim that `स्व` (`:j`), `स्त्र` (`;q`), and `द्र`
       (`b|`) are shipped single units. They are not: `स्व` and `स्त्र` split as
       two units and `द्र` splits as `["द", "्र"]`, which
       `preeti-keymap-differences.md` already records. The audit is otherwise

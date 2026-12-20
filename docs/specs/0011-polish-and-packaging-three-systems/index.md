@@ -118,3 +118,5 @@ Local single user app, no roles, no remote calls. Installers request least privi
 
 - [ ] Add updater only if out of band updates become a real need
 - [ ] Add signed builds per system when you have signing identities
+- [ ] Add Android APK packaging with release signing plus version code
+- [ ] Add Android AAB packaging for store distribution

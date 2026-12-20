@@ -158,5 +158,5 @@ Skateboard applies loosely here since this is content work inside a built shell:
 
 ## Follow-up
 
-- [ ] Decide the Nepali Preeti transfer (physical key mapping) plus the matra pair question for f and l keys, then spec the Nepali rows the same way.
+- [x] Decide the Nepali Preeti transfer (physical key mapping) plus the matra pair question for f and l keys, then spec the Nepali rows the same way. → spec 0015
 - [ ] Consider a mid row checkpoint or row split if the 150 group All L1 row proves too long in real use.

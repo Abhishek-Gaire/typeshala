@@ -171,6 +171,6 @@ Build approach is Skateboard from the scope header: the thinnest usable whole fi
 
 ## Follow-up
 
-- [ ] No `docs/design/` guide is written for this feature, and that is deliberate. The change adds no new screen, no new layout, and no new component: it appends one `Group` to an existing screen using the same `Group` component and same `Button` component as the five above it, and adds one line to an existing dialog. There is no composition to document. Note it here so the absence reads as a choice rather than an oversight.
+- [x] No `docs/design/` guide is written for this feature, and that is deliberate. The change adds no new screen, no new layout, and no new component: it appends one `Group` to an existing screen using the same `Group` component and same `Button` component as the five above it, and adds one line to an existing dialog. There is no composition to document. Note it here so the absence reads as a choice rather than an oversight.
 - [ ] The spec 0011 follow up "Add updater only if out of band updates become a real need" stays open. This spec does not close it. Reopen the question only if users report they cannot find or install new versions from the download page.
 - [ ] Consider whether the download page should state the latest version in plain text, so a user comparing against the About dialog can do so without downloading anything.

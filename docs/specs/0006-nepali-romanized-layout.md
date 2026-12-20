@@ -169,5 +169,5 @@ Omitted, no new env vars or credentials needed.
 
 ## Follow-up
 
-- [ ] Feature 8 Traditional Preeti spec will add conjunct plus matra handling with true sequences
+- [x] Feature 8 Traditional Preeti spec will add conjunct plus matra handling with true sequences → specs 0007, 0020, 0021
 - [ ] Consider variant spellings later if learners ask for them

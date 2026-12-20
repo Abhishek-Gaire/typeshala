@@ -187,6 +187,6 @@ Skateboard applies loosely since this is content work inside a built shell: land
 
 ## Follow-up
 
-- [ ] Land together with the uncommitted All level 3 sentence work (English plus Traditional). The snapshot covers both, so landing one without the other forces a second deliberate snapshot update.
+- [x] Land together with the uncommitted All level 3 sentence work (English plus Traditional). The snapshot covers both, so landing one without the other forces a second deliberate snapshot update.
 - [ ] Consider a mid row checkpoint or split if the 400 token All level 1 row proves too long in real use.
 - [ ] If All level 2 columns feel too easy or too hard in real use, revisit the column order before touching the rule.

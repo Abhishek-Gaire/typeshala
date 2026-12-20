@@ -137,8 +137,9 @@ None. No new env vars or secrets.
 
 ## Follow-up
 
-- [ ] Enroll a scope row for this feature so status mirrors the build (`Proposed` to `In Progress` to `Accepted`).
-- [ ] Author real L2 plus L3 drill rows per screen (no repeat rule plus longer mixed prompts) once the shell lands.
-- [ ] Decide whether Free runs should ever save (word count history) or stay fully ephemeral.
-- [ ] Retire the root `typeshala-ui-recreation-spec.md` into `docs/design/` history once Screen 1 content is confirmed moved.
+- [x] Enroll a scope row for this feature so status mirrors the build (`Proposed` to `In Progress` to `Accepted`). → scope row 13
+- [x] Author real L2 plus L3 drill rows per screen (no repeat rule plus longer mixed prompts) once the shell lands. → specs 0015, 0017, 0019
+- [x] Decide whether Free runs should ever save (word count history) or stay fully ephemeral. → Decided: Free runs save word count history.
+- [x] Retire the root `typeshala-ui-recreation-spec.md` into `docs/design/` history once Screen 1 content is confirmed moved. → moved to `docs/design/typeshala-ui-recreation-spec.md`
 - [ ] Touch boards cannot type Shift units yet (taps send the plain key only), so the new sentence rows with half forms and capitals need a Shift tap or hold before they play fully on touch.
+- [ ] Implement Free run saving (word count history): define the save trigger plus Attempt shape, then wire it through `save_result`.

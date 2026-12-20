@@ -144,5 +144,5 @@ None. No new env vars.
 
 ## Follow-up
 
-- [ ] Add component usage notes in root `AGENTS.md` once base lands
-- [ ] Enroll feature 5 spec (smallest usable English tutor) as next design
+- [x] Add component usage notes in root `AGENTS.md` once base lands
+- [x] Enroll feature 5 spec (smallest usable English tutor) as next design → spec 0004

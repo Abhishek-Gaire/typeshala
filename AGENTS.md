@@ -62,6 +62,50 @@ Preeti typing truth lives in `src/domain/preeti.ts`. Chart disagreements, the re
 - The app version is read from the Tauri shell at runtime, never written into a bundle string. No `1.0.0` style literal belongs in `src/i18n/`.
 - Classic shell chrome paints fixed Win95 colors (`bg-[#d4d0c8]` with `text-black`), so theme tokens do not reach inside it. Shared parts rendered there take the text color from the caller, as `VersionLine` does.
 
+## Package conventions
+
+### Tauri
+
+- Keep the Rust side thin: commands only for storage, files, and OS work. Typing rules never cross into Rust.
+- Every `invoke` goes through `src/infrastructure/tauriApi.ts`. Views import the wrapper, never `@tauri-apps/api/core` directly.
+- One error shape: normalize every bridge failure to `BridgeError` at the wrapper, and surface it as a flat notice in the UI.
+- A new command lands whole: Rust command plus model plus capability permission plus typed wrapper plus tests in one change.
+- Least privilege in `src-tauri/capabilities/default.json`: add a permission only when a feature actually uses it.
+- Offline by design: no network, telemetry, or update-server calls from the shell.
+- One frontend for desktop and Android. Gate platform behavior at runtime, never fork a screen.
+- Android native edits under `src-tauri/gen/android/` are tracked and curated. Do not rerun `tauri android init` without reviewing the four customized paths first (see the nested `AGENTS.md` there).
+
+### React plus TypeScript
+
+- Function components plus hooks only. No class components.
+- Feature code under `src/features/<feature>/`, shared parts under `src/components/`, hooks under `src/hooks/`. Domain stays React free.
+- Strict types: no `any`, no non-null `!`, no unchecked casts. Narrow `unknown` at the bridge and storage edges.
+- Model variants as discriminated unions, not loose boolean bags (`View`, `VersionState` are the pattern).
+- Every string rendered to the user comes from `src/i18n/` through a typed key. No literal copy in JSX.
+- Keyboard first: every action reachable without a mouse, visible focus, roles plus labels on custom widgets.
+- Derive during render. Effects only for outside systems (timers, listeners, bridge calls) and always return cleanup.
+- Keep interaction logic in event handlers, not effects.
+
+### Zustand
+
+- No store without a real cross-screen need. Local state stays in `useState`; settings live in `useUiSettings` until a second unrelated surface needs them. Zustand is not installed yet, so these rules apply when the first store lands.
+- One small store per concern, colocated with its feature, with named actions inside the store. No one global store.
+- Subscribe narrow: `useStore((s) => s.value)`. Select objects or tuples through `useShallow`.
+- Never mirror persisted state (settings, progress) in Zustand. The Tauri store is the source of truth; Zustand holds transient UI state only.
+- No store shape leaks into views: map to plain objects at the edge.
+- Functional `set((state) => ...)` when the next value depends on the current one. No direct mutation.
+- Middleware only when earned: `devtools` in dev, `persist` only for state that must survive reloads, never for secrets.
+- Stores are plain TypeScript: test actions directly, reset between tests, no React needed.
+
+### Tailwind
+
+- Tailwind v4 through `@tailwindcss/vite`. Theme lives in `src/styles/themes.css`, tokens in `src/styles/tokens.ts`. No JS config file.
+- Use the design tokens, like `text-(--color-ink)`. Raw hex is a last resort and only for fixed art such as the Win95 chrome.
+- Complete class names only. Never build a class with string interpolation; map variants to full literal strings.
+- Utilities in JSX. Inline `style` only for values React must compute (game positions, key press animation).
+- Mobile plus desktop: do not assume the 800px desktop floor inside new components; the shell already wraps plus scrolls.
+- A repeated arbitrary value gets promoted to a token instead of copy pasted.
+
 ## Git
 
 - integration: on

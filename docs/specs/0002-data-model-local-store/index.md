@@ -114,5 +114,5 @@ Reasoning and options: see `rationale.md` beside this file.
 
 ## Follow-up
 
-- [ ] Design lessons and progression on these shapes (`/architect structured lessons and progression`)
+- [x] Design lessons and progression on these shapes (`/architect structured lessons and progression`) → spec 0005
 - [ ] Migrate to SQLite when history or query needs outgrow JSON scanning

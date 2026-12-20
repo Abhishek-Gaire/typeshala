@@ -123,4 +123,4 @@ Skateboard applies here. You land the thinnest usable paging whole first, then g
 
 1. [ ] Confirm 8 groups per page after real use on small laptop widths, adjust const if wrapping appears.
 2. [ ] Decide if All L1 page count feels long and needs a mid drill checkpoint in a later spec.
-3. [ ] Enroll a scope row for this enhancement so status mirrors the build.
+3. [x] Enroll a scope row for this enhancement so status mirrors the build. → scope row 14

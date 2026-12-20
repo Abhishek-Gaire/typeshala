@@ -62,12 +62,12 @@ Typeshala scaffolds from `create-tauri-app` with the `react-ts` template on the 
 
 ## Follow-up
 
-- [ ] Tauri conventions (`tauri`, `tauri-app-creator`, `tauri-app-store` skills) not yet in root `AGENTS.md` rules; project wide, belong at root once `/audit` runs after scaffold
-- [ ] React plus TypeScript conventions not yet in root `AGENTS.md` rules; apply to every screen, belong at root
-- [ ] Zustand conventions not yet in root `AGENTS.md` rules; session plus settings cross screens, belong at root
-- [ ] Tailwind conventions not yet in root `AGENTS.md` rules; styling system, belong at root
-- [ ] Data model spec still owed before lesson features: `/architect data model local store`
-- [ ] Design spec still owed before screens: `/architect design system and bilingual UI foundation`
+- [x] Tauri conventions (`tauri`, `tauri-app-creator`, `tauri-app-store` skills) recorded in root `AGENTS.md` under Package conventions
+- [x] React plus TypeScript conventions recorded in root `AGENTS.md` under Package conventions
+- [x] Zustand conventions recorded in root `AGENTS.md` under Package conventions (apply when the first store lands; Zustand is not installed yet)
+- [x] Tailwind conventions recorded in root `AGENTS.md` under Package conventions
+- [x] Data model spec still owed before lesson features: `/architect data model local store`
+- [x] Design spec still owed before screens: `/architect design system and bilingual UI foundation`
 
 ## Rationale
 
