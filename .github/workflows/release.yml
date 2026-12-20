@@ -45,8 +45,8 @@ jobs:
 
       - run: npm ci
 
-      # Every job publishes a draft, so all four land before anything goes live.
-      # Before publishing, review the nine assets and paste the release body from
+      # Every job publishes a draft, so all of them land before anything goes live.
+      # Before publishing, review the assets and paste the release body from
       # docs/release-notes/vX.Y.Z.md over the placeholder this action writes.
       - uses: tauri-apps/tauri-action@v1
         env:
@@ -57,3 +57,68 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+  android:
+    # The draft release exists once every desktop leg above has run.
+    needs: publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: install Android SDK packages
+        run: sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.1.12297006"
+
+      - name: export NDK home
+        run: echo "NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006" >> "$GITHUB_ENV"
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - run: npm ci
+
+      # keystore.properties is gitignored; the keystore itself only lives in secrets.
+      - name: write Android signing config
+        run: |
+          cd src-tauri/gen/android
+          echo "keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}" > keystore.properties
+          echo "password=${{ secrets.ANDROID_KEY_PASSWORD }}" >> keystore.properties
+          base64 -d <<< "${{ secrets.ANDROID_KEY_BASE64 }}" > "$RUNNER_TEMP/keystore.jks"
+          echo "storeFile=$RUNNER_TEMP/keystore.jks" >> keystore.properties
+
+      - name: build signed APK and AAB
+        run: npm run tauri -- android build --apk --aab
+
+      # APK is the user installable file; AAB is the Google Play upload.
+      - name: attach APK and AAB to the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          find src-tauri/gen/android/app/build/outputs \( -name "*.apk" -o -name "*.aab" \) \
+            -exec gh release upload "v$version" {} --clobber \;
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: typeshala-android
+          path: |
+            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+            src-tauri/gen/android/app/build/outputs/bundle/**/*.aab

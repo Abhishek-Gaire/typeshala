@@ -60,7 +60,7 @@ sudo dpkg -i Typeshala_1.0.1_amd64.deb && sudo apt-get install -f
 sudo dnf install Typeshala-1.0.1-1.x86_64.rpm
 ```
 
-**Android** — a touch-board build exists but no APK is published yet.
+**Android** — a touch-board APK is built by CI and attached to each GitHub release; allow installs from unknown sources.
 
 </details>
 
