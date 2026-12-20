@@ -4,25 +4,17 @@ import type { ClassicScreenId } from "../domain/classicLayout";
 import type { LayoutId } from "../domain/datastore";
 import type { StringKey } from "../i18n/keys";
 import type { VersionState } from "../hooks/useUiSettings";
+import { isAndroid } from "../infrastructure/platform";
 import { VersionLine } from "./VersionLine";
 
-const SCREENS: ClassicScreenId[] = ["home", "top", "bottom", "all", "game", "free"];
-const SCREEN_KEYS: StringKey[] = [
-  "classic.home",
-  "classic.top",
-  "classic.bottom",
-  "classic.all",
-  "classic.game",
-  "classic.free",
+const SCREENS: readonly { id: ClassicScreenId; key: StringKey; icon: string }[] = [
+  { id: "home", key: "classic.home", icon: "\uD83C\uDFE0" },
+  { id: "top", key: "classic.top", icon: "\u26F0" },
+  { id: "bottom", key: "classic.bottom", icon: "\uD83D\uDC1F" },
+  { id: "all", key: "classic.all", icon: "\uD83C\uDF0D" },
+  { id: "game", key: "classic.game", icon: "\uD83C\uDFAF" },
+  { id: "free", key: "classic.free", icon: "\uD83D\uDCA3" },
 ];
-const SCREEN_ICONS = [
-  "\uD83C\uDFE0",
-  "\u26F0",
-  "\uD83D\uDC1F",
-  "\uD83C\uDF0D",
-  "\uD83C\uDFAF",
-  "\uD83D\uDCA3",
-] as const;
 const LEVEL_DOTS = ["bg-(--color-level1)", "bg-(--color-level2)", "bg-(--color-level3)"] as const;
 
 const RAISED = "border-2 border-t-white border-l-white border-b-[#808080] border-r-[#808080]";
@@ -72,6 +64,8 @@ export function ClassicShell({
   }
   const LESSON_SCREENS: ClassicScreenId[] = ["home", "top", "bottom", "all"];
   const LESSON_KEYS: StringKey[] = ["classic.home", "classic.top", "classic.bottom", "classic.all"];
+  // The game listens to a physical keyboard only, so Android hides its button.
+  const screens = SCREENS.filter((s) => !(isAndroid() && s.id === "game"));
   const MENU_POP = `absolute top-full left-0 z-10 min-w-44 ${RAISED} bg-[#d4d0c8] py-1`;
   const MENU_ITEM =
     "block w-full px-3 py-1 text-left text-sm text-black hover:bg-[#16205b] hover:text-white";
@@ -227,22 +221,22 @@ export function ClassicShell({
         role="toolbar"
         aria-label="screens"
       >
-        {SCREENS.map((s, idx) => (
+        {screens.map((s) => (
           <button
-            key={s}
+            key={s.id}
             type="button"
-            aria-pressed={screen === s}
+            aria-pressed={screen === s.id}
             onClick={() => {
-              onScreen(s);
+              onScreen(s.id);
             }}
             className={`flex min-h-16 min-w-24 flex-1 flex-col items-center justify-center gap-0.5 px-3 py-1.5 text-xs text-black ${
-              screen === s ? `${SUNKEN} bg-[#d4d0c8] font-bold` : `${RAISED} bg-[#d4d0c8]`
+              screen === s.id ? `${SUNKEN} bg-[#d4d0c8] font-bold` : `${RAISED} bg-[#d4d0c8]`
             }`}
           >
             <span aria-hidden="true" className="text-4xl leading-none">
-              {SCREEN_ICONS[idx]}
+              {s.icon}
             </span>
-            <span className="text-center leading-tight">{text(SCREEN_KEYS[idx])}</span>
+            <span className="text-center leading-tight">{text(s.key)}</span>
           </button>
         ))}
         <div
