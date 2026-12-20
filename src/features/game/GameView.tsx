@@ -7,14 +7,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../../components/Button";
 import { cleanWords, startGame, tickGame, typeGame, type GameState } from "../../domain/game";
 import type { StringKey } from "../../i18n/keys";
+import type { LayoutId } from "../../domain/datastore";
 
 interface Props {
   prompts: string[];
   text: (key: StringKey) => string;
   onQuit: () => void;
+  layout?: LayoutId;
 }
 
-export function GameView({ prompts, text, onQuit }: Props) {
+export function GameView({ prompts, text, onQuit, layout }: Props) {
   const words = useMemo(() => cleanWords(prompts), [prompts]);
   const [run, setRun] = useState<GameState | null>(null);
   const [best, setBest] = useState(0);
@@ -25,16 +27,16 @@ export function GameView({ prompts, text, onQuit }: Props) {
     if (run?.phase !== "active") return;
     last.current = performance.now();
     const loop = (now: number) => {
-      const delta = now - last.current;
+      const delta = Math.min(now - last.current, 100);
       last.current = now;
-      setRun((s) => (s === null ? s : tickGame(s, words, Math.min(delta, 100))));
+      setRun((s) => (s === null ? s : tickGame(s, words, delta)));
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(raf.current);
     };
-  }, [run?.phase, words]);
+  }, [run?.phase, words, layout]);
 
   const phase = run?.phase;
   const score = run?.score ?? 0;
@@ -58,14 +60,14 @@ export function GameView({ prompts, text, onQuit }: Props) {
       }
       if (e.key.length === 1 || e.key === "Backspace") {
         e.preventDefault();
-        setRun((s) => (s === null ? s : typeGame(s, e.key)));
+        setRun((s) => (s === null ? s : typeGame(s, e.key, layout)));
       }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
     };
-  }, [run?.phase]);
+  }, [run?.phase, layout]);
 
   if (words.length === 0) {
     return <p role="status">{text("state.empty")}</p>;
@@ -77,7 +79,7 @@ export function GameView({ prompts, text, onQuit }: Props) {
         <Button
           autoFocus
           onClick={() => {
-            setRun(startGame(words));
+            setRun(startGame(words, Math.random, layout));
           }}
         >
           {text("game.start")}

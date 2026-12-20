@@ -4,6 +4,8 @@
  * Tick uses elapsed time so speed stays fair on slow machines.
  */
 
+import type { LayoutId } from "../domain/datastore";
+
 export type GamePhase = "idle" | "active" | "paused" | "done";
 
 /** One falling word on screen. Transient, never saved. */
@@ -27,6 +29,8 @@ export interface GameState {
   buffer: string;
   elapsedMs: number;
   spawnInMs: number;
+  /** Layout identifier: "qwerty", "romanized", or "traditional". */
+  layout?: LayoutId;
 }
 
 export const START_LIVES = 3;
@@ -62,11 +66,13 @@ function speedFor(level: number): number {
   return START_SPEED_PX_S * (1 + SPEED_GAIN_PER_LEVEL * (level - 1));
 }
 
-/** Random source for spawns. Inject a stub in tests for deterministic runs. */
+import { advanceRoman } from "./romanize";
+
+ /** Random source for spawns. Inject a stub in tests for deterministic runs. */
 export type Rng = () => number;
 
 /** Start a run from a cleaned word list. Empty list throws. */
-export function startGame(words: string[], rng: Rng = Math.random): GameState {
+export function startGame(words: string[], rng: Rng = Math.random, layout?: LayoutId): GameState {
   if (words.length === 0) throw new Error("empty word list");
   const first = spawnWord(words, 0, 1, rng);
   return {
@@ -80,6 +86,7 @@ export function startGame(words: string[], rng: Rng = Math.random): GameState {
     buffer: "",
     elapsedMs: 0,
     spawnInMs: SPAWN_MS,
+    layout,
   };
 }
 
@@ -146,12 +153,21 @@ export function tickGame(
  * Buffer grows per key, backspace edits it, full match clears the word.
  * qwerty match is case insensitive, Devanagari match is exact.
  */
-export function typeGame(state: GameState, key: string): GameState {
+export function typeGame(state: GameState, key: string, layout?: LayoutId): GameState {
   if (state.phase !== "active") return state;
   let buffer = key === "Backspace" ? state.buffer.slice(0, -1) : state.buffer + key;
   if (buffer.length > 24) buffer = buffer.slice(-24);
+
+  // When in romanized layout, convert the key+buffer to Devanagari for matching.
+  let matchText = buffer;
+  if (layout === "romanized" && buffer !== "") {
+    const result = advanceRoman(state.buffer, key);
+    // Use committed Devanagari units for the match; fall back to raw buffer.
+    matchText = result.commits.join("") || buffer;
+  }
+
   const norm = (s: string) => (/[\u0900-\u097F]/.test(s) ? s : s.toLowerCase());
-  const hit = state.words.find((w) => norm(w.text) === norm(buffer));
+  const hit = state.words.find((w) => norm(w.text) === norm(matchText));
   if (hit === undefined) return { ...state, buffer };
   const cleared = state.cleared + 1;
   const level = 1 + Math.floor(cleared / CLEARS_PER_LEVEL);
