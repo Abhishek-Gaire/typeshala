@@ -152,4 +152,4 @@ reference only.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GPL-3.0-only — Copyright (C) 2026 Abhishek Gaire. See [LICENSE](LICENSE).

@@ -3,6 +3,7 @@ name = "typeshala"
 version = "1.0.2"
 description = "Open-source cross-platform typing tutor for English and Nepali"
 authors = ["Abhishek Gaire"]
+license = "GPL-3.0-only"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
