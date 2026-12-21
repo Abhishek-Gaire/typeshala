@@ -56,6 +56,8 @@ export function ClassicShell({
   type MenuId = "perform" | "lessons" | "help";
   const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  /** Short Android screens fit the chrome in one compact row (no page scroll). */
+  const android = isAndroid();
   function toggle(menu: MenuId) {
     setOpenMenu((cur) => (cur === menu ? null : menu));
   }
@@ -65,14 +67,21 @@ export function ClassicShell({
   const LESSON_SCREENS: ClassicScreenId[] = ["home", "top", "bottom", "all"];
   const LESSON_KEYS: StringKey[] = ["classic.home", "classic.top", "classic.bottom", "classic.all"];
   // The game listens to a physical keyboard only, so Android hides its button.
-  const screens = SCREENS.filter((s) => !(isAndroid() && s.id === "game"));
+  const screens = SCREENS.filter((s) => !(android && s.id === "game"));
   const MENU_POP = `absolute top-full left-0 z-10 min-w-44 ${RAISED} bg-[#d4d0c8] py-1`;
   const MENU_ITEM =
     "block w-full px-3 py-1 text-left text-sm text-black hover:bg-[#16205b] hover:text-white";
   return (
-    <section aria-label="classic practice" className="flex flex-1 flex-col bg-[#d4d0c8]">
+    <section
+      aria-label="classic practice"
+      className={`flex flex-1 flex-col bg-[#d4d0c8] ${
+        android
+          ? "h-full min-h-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
+          : ""
+      }`}
+    >
       <nav
-        className="flex items-center gap-5 px-2 py-1 text-sm text-black"
+        className={`flex items-center gap-5 px-2 py-1 text-sm text-black ${android ? "pr-3" : ""}`}
         aria-label="menu"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -217,7 +226,11 @@ export function ClassicShell({
         </div>
       )}
       <div
-        className="flex w-fit max-w-full flex-wrap items-stretch gap-1.5 p-1"
+        className={
+          android
+            ? "flex w-full max-w-full flex-nowrap items-stretch gap-1 p-1 pr-3"
+            : "flex w-fit max-w-full flex-wrap items-stretch gap-1.5 p-1"
+        }
         role="toolbar"
         aria-label="screens"
       >
@@ -229,18 +242,27 @@ export function ClassicShell({
             onClick={() => {
               onScreen(s.id);
             }}
-            className={`flex min-h-16 min-w-24 flex-1 flex-col items-center justify-center gap-0.5 px-3 py-1.5 text-xs text-black ${
-              screen === s.id ? `${SUNKEN} bg-[#d4d0c8] font-bold` : `${RAISED} bg-[#d4d0c8]`
-            }`}
+            className={`flex flex-col items-center justify-center text-black ${
+              android
+                ? "h-15 w-24 flex-none gap-1 px-1 py-0.5 text-xs"
+                : "min-h-16 min-w-24 flex-1 gap-0.5 px-3 py-1.5 text-xs"
+            } ${screen === s.id ? `${SUNKEN} bg-[#d4d0c8] font-bold` : `${RAISED} bg-[#d4d0c8]`}`}
           >
-            <span aria-hidden="true" className="text-4xl leading-none">
+            <span
+              aria-hidden="true"
+              className={android ? "text-[26px] leading-none" : "text-4xl leading-none"}
+            >
               {s.icon}
             </span>
             <span className="text-center leading-tight">{text(s.key)}</span>
           </button>
         ))}
         <div
-          className={`flex min-w-44 flex-col justify-center gap-0.5 px-3 py-1 ${RAISED} bg-[#d4d0c8]`}
+          className={`flex items-center ${RAISED} bg-[#d4d0c8] ${
+            android
+              ? "flex-col justify-center gap-0.5 px-3 py-0.5"
+              : "min-w-44 flex-col justify-center gap-0.5 px-3 py-1"
+          }`}
           role="group"
           aria-label={text("classic.level")}
         >
@@ -252,20 +274,34 @@ export function ClassicShell({
               onClick={() => {
                 onLevel(l);
               }}
-              className={`flex items-center gap-1 rounded-full border px-2 py-px text-[11px] leading-tight whitespace-nowrap text-black ${
-                level === l ? `${SUNKEN} bg-white font-bold` : `${RAISED} bg-[#d4d0c8]`
-              }`}
+              className={`flex items-center gap-1 rounded-full border whitespace-nowrap text-black ${
+                android
+                  ? "px-5 py-px text-[11px] leading-none"
+                  : "px-2 py-px text-[11px] leading-tight"
+              } ${level === l ? `${SUNKEN} bg-white font-bold` : `${RAISED} bg-[#d4d0c8]`}`}
             >
               <span
                 aria-hidden="true"
-                className={`inline-block h-2.5 w-2.5 rounded-full border border-black ${LEVEL_DOTS[l - 1]}`}
+                className={`inline-block rounded-full border border-black ${
+                  android ? "h-2.5 w-2.5" : "h-2.5 w-2.5"
+                } ${LEVEL_DOTS[l - 1]}`}
               />
               {text("classic.level")} {String(l)}
             </button>
           ))}
         </div>
-        <div className={`flex min-w-56 flex-col gap-1 px-3 py-1 ${SUNKEN} bg-[#d4d0c8]`}>
-          <div className="flex gap-1 text-xl" role="group" aria-label="language">
+        <div
+          className={`flex ${SUNKEN} bg-[#d4d0c8] ${
+            android
+              ? "ml-auto flex-col items-start gap-1.5 px-1.5 py-0.5"
+              : "min-w-56 flex-col gap-1 px-3 py-1"
+          }`}
+        >
+          <div
+            className={`flex gap-1 ${android ? "text-xl" : "text-xl"}`}
+            role="group"
+            aria-label="language"
+          >
             <button
               type="button"
               aria-pressed={layout === "traditional"}
@@ -303,22 +339,31 @@ export function ClassicShell({
               {"\uD83C\uDDEC\uD83C\uDDE7"}
             </button>
           </div>
-          <label className="flex items-center gap-1 text-xs text-black">
-            {text("classic.name")}
-            <input
-              value={name}
-              onChange={(e) => {
-                onName(e.target.value);
-              }}
-              className={`w-20 bg-white px-1 text-black ${SUNKEN}`}
-            />
-          </label>
-          <p className="text-xs text-black" aria-live="polite">
-            {text("classic.avgSpeed")}: {Math.round(avgWpm)} w/m
-          </p>
+          <div className={android ? "flex items-center gap-2" : "contents"}>
+            <label
+              className={`flex items-center gap-1 text-black ${android ? "text-[10px]" : "text-xs"}`}
+            >
+              {text("classic.name")}
+              <input
+                value={name}
+                onChange={(e) => {
+                  onName(e.target.value);
+                }}
+                className={`bg-white px-1 text-black ${SUNKEN} ${android ? "w-12 text-[10px]" : "w-20"}`}
+              />
+            </label>
+            <p
+              className={`whitespace-nowrap text-black ${android ? "text-[10px]" : "text-xs"}`}
+              aria-live="polite"
+            >
+              {text("classic.avgSpeed")}: {Math.round(avgWpm)} w/m
+            </p>
+          </div>
         </div>
       </div>
-      <div className={`flex flex-1 flex-col bg-white p-4 ${SUNKEN}`}>{children}</div>
+      <div className={`flex flex-1 flex-col bg-white ${SUNKEN} ${android ? "min-h-0 p-1" : "p-4"}`}>
+        {children}
+      </div>
     </section>
   );
 }

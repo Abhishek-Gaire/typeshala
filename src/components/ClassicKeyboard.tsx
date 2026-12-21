@@ -7,6 +7,7 @@ import {
   type ClassicKey,
 } from "../domain/classicLayout";
 import type { LayoutId } from "../domain/datastore";
+import { isAndroid } from "../infrastructure/platform";
 
 const RAISED = "border-2 border-t-white border-l-white border-b-[#808080] border-r-[#808080]";
 
@@ -44,6 +45,7 @@ export function ClassicKeyboard({
   onTapKey?: (key: ClassicKey) => void;
 }) {
   const rows = classicRowsFor(layout);
+  const android = isAndroid();
   const lit = litCode ?? (next === "" ? "" : codeForNextUnit(next, layout));
   const shiftLit = shiftCode ?? "";
   const wrong =
@@ -54,11 +56,18 @@ export function ClassicKeyboard({
     <>
       <style>{`@keyframes classic-key-press { 0% { transform: scale(1); } 35% { transform: scale(0.82); } 100% { transform: scale(1); } }`}</style>
       <div
-        className="mx-auto mt-auto mb-[10px] flex max-h-[55vh] min-h-[42.5vh] w-[75vw] max-w-full min-w-[640px] flex-col justify-center overflow-hidden bg-[#d4d0c8] p-2 shadow-lg"
+        className={
+          android
+            ? "mx-auto mb-0 flex min-h-0 w-full max-w-full flex-1 flex-col justify-center overflow-hidden bg-[#d4d0c8] p-1"
+            : "mx-auto mt-auto mb-[10px] flex max-h-[55vh] min-h-[42.5vh] w-[75vw] max-w-full min-w-[640px] flex-col justify-center overflow-hidden bg-[#d4d0c8] p-2 shadow-lg"
+        }
         aria-label="keyboard"
       >
         {rows.map((row, i) => (
-          <div key={i} className="mb-1 flex min-h-0 flex-1 gap-1 last:mb-0">
+          <div
+            key={i}
+            className={`flex min-h-0 flex-1 last:mb-0 ${android ? "mb-0.5 gap-0.5" : "mb-1 gap-1"}`}
+          >
             {row.map((key) => {
               const active = key.code === lit || (shiftLit !== "" && key.code === shiftLit);
               const missed = key.code !== "" && key.code === wrong && !active;
@@ -70,7 +79,7 @@ export function ClassicKeyboard({
                   : key.kind === "modifier"
                     ? "flex-[1.8]"
                     : "flex-1";
-              const face = `flex min-w-0 items-center justify-center overflow-hidden px-1 py-[clamp(0.5rem,2.5vh,1.25rem)] text-center leading-none text-black text-[clamp(0.75rem,1.5vw,1.125rem)] ${wide} ${
+              const face = `flex min-w-0 items-center justify-center overflow-hidden px-1 text-center leading-none text-black ${android ? "py-0.5 text-[clamp(0.6rem,1.2vw,0.9rem)]" : "py-[clamp(0.5rem,2.5vh,1.25rem)] text-[clamp(0.75rem,1.5vw,1.125rem)]"} ${wide} ${
                 pressed
                   ? press.correct
                     ? "border-2 border-[#4d7c0f] bg-[#65a30d] font-bold text-white"
@@ -132,7 +141,9 @@ export function ClassicKeyboard({
           </div>
         ))}
         {fingerHint !== undefined && fingerHint !== "" && (
-          <p className="mt-2 text-center text-sm text-black">{fingerHint}</p>
+          <p className={`text-center text-black ${android ? "mt-0.5 text-xs" : "mt-2 text-sm"}`}>
+            {fingerHint}
+          </p>
         )}
       </div>
     </>

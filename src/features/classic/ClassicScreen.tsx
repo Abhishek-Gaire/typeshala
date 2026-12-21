@@ -26,6 +26,7 @@ import { Button } from "../../components/Button";
 import { useTypingSession } from "../typing/useTypingSession";
 import { useTraditionalSession } from "../typing/useTraditionalSession";
 import { useRomanizedSession } from "../typing/useRomanizedSession";
+import { isAndroid } from "../../infrastructure/platform";
 
 /** Touch taps must not move focus into the practice box: on Android a touch
  * driven focus summons the device keyboard, which the app board replaces
@@ -51,6 +52,7 @@ function FreeView({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const hasStarted = startRef.current !== null;
+  const android = isAndroid();
 
   useEffect(() => {
     boxRef.current?.focus();
@@ -118,7 +120,7 @@ function FreeView({
       onPointerDown={guardTouchFocus}
       role="textbox"
       aria-label={text("classic.free")}
-      className="rounded bg-white p-6 focus:outline-none"
+      className={`rounded bg-white focus:outline-none ${android ? "flex min-h-0 flex-1 flex-col p-2" : "p-6"}`}
       style={{ outline: "none" }}
     >
       <p className="mb-2 text-sm text-(--color-muted)">{text("free.hint")}</p>
@@ -129,6 +131,7 @@ function FreeView({
       <ClassicKeyboard layout={layout} next={last} press={press} onTapKey={onTapKey} />
       <div className="mt-4">
         <Button
+          compact={android}
           variant="quiet"
           onClick={() => {
             setTyped("");
@@ -177,6 +180,8 @@ export function ClassicScreen({
     true,
   );
   const romanized = useRomanizedSession(lesson.layout === "romanized" ? lesson.prompt : "", true);
+  /** Short Android screens compact the practice area so nothing scrolls. */
+  const android = isAndroid();
   const session =
     lesson.layout === "traditional"
       ? traditional
@@ -332,16 +337,28 @@ export function ClassicScreen({
       onPointerDown={guardTouchFocus}
       role="textbox"
       aria-label={lesson.title}
-      className="flex flex-1 flex-col bg-white focus:outline-none"
+      className={`flex flex-1 flex-col bg-white focus:outline-none ${android ? "min-h-0" : ""}`}
       style={{ outline: "none" }}
     >
-      <div className="mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-6">
+      <div
+        className={
+          android
+            ? "mx-auto flex w-full min-w-0 flex-1 flex-col px-2 pt-1"
+            : "mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-6"
+        }
+      >
         <div className="flex justify-end">
-          <Button onClick={handleRestart} aria-label={text("typing.restart")}>
+          <Button compact={android} onClick={handleRestart} aria-label={text("typing.restart")}>
             {text("typing.restart")}
           </Button>
         </div>
-        <div className="flex w-full min-w-0 flex-1 items-end justify-safe-center overflow-hidden pb-5">
+        <div
+          className={
+            android
+              ? "flex w-full min-w-0 flex-none items-end justify-safe-center overflow-hidden pb-0"
+              : "flex w-full min-w-0 flex-1 items-end justify-safe-center overflow-hidden pb-5"
+          }
+        >
           <ClassicPrompt
             units={pageUnits}
             typed={pageTyped}

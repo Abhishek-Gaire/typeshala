@@ -11,12 +11,14 @@ import { ClassicScreen } from "./features/classic/ClassicScreen";
 import type { ClassicScreenId } from "./domain/classicLayout";
 import { isStringKey } from "./i18n/keys";
 import { loadLessons, saveResult } from "./infrastructure/tauriApi";
+import { isAndroid } from "./infrastructure/platform";
 import type { NewAttempt } from "./domain/datastore";
 
 type View = { name: "classic" } | { name: "settings" };
 
 export default function App() {
   const ui = useUiSettings();
+  const android = isAndroid();
   const [view, setView] = useState<View>({ name: "classic" });
   const [reloadKey, setReloadKey] = useState(0);
   const [gamePrompts, setGamePrompts] = useState<string[]>([]);
@@ -72,7 +74,13 @@ export default function App() {
         </p>
       )}
       {view.name === "settings" ? (
-        <div className="mx-auto w-full max-w-2xl p-6">
+        <div
+          className={`mx-auto w-full max-w-2xl p-6 ${
+            android
+              ? "pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
+              : ""
+          }`}
+        >
           <Button
             variant="quiet"
             onClick={() => {

@@ -13,9 +13,10 @@ describe("LayoutShell", () => {
     expect(screen.getByText("child")).toBeDefined();
     const outer = container.firstElementChild as HTMLElement;
     expect(outer.className).toContain("overflow-x-auto");
-    expect(outer.className).not.toContain("min-w-[800px]");
+    expect(outer.className).not.toContain("min-w-200");
     const main = container.querySelector("main") as HTMLElement;
-    expect(main.className).toContain("min-w-[800px]");
+    // min-w-200 is the spacing scale form of 800px (200 * 0.25rem).
+    expect(main.className).toContain("min-w-200");
     expect(main.className).toContain("w-full");
   });
 });

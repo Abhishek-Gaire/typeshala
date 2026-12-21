@@ -7,6 +7,7 @@
  * stays still for reduced motion.
  */
 import { isCombiningMark } from "../domain/preeti";
+import { isAndroid } from "../infrastructure/platform";
 
 export function ClassicPrompt({
   units,
@@ -89,9 +90,10 @@ export function ClassicPrompt({
     );
   };
 
+  const android = isAndroid();
   return (
     <div
-      className="mx-auto flex w-fit max-w-full min-w-0 flex-col items-center gap-1 overflow-x-clip bg-white text-center leading-tight font-medium tracking-wide whitespace-nowrap text-[clamp(1rem,4vw,2.5rem)]"
+      className={`mx-auto flex w-fit max-w-full min-w-0 flex-col items-center gap-1 overflow-x-clip bg-white text-center leading-tight font-medium tracking-wide whitespace-nowrap ${android ? "text-[clamp(1rem,7vh,2rem)]" : "text-[clamp(1rem,4vw,2.5rem)]"}`}
       aria-label="prompt"
       aria-live="polite"
     >
