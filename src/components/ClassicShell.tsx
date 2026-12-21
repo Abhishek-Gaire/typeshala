@@ -9,7 +9,7 @@ import { VersionLine } from "./VersionLine";
 
 const SCREENS: readonly { id: ClassicScreenId; key: StringKey; icon: string }[] = [
   { id: "home", key: "classic.home", icon: "\uD83C\uDFE0" },
-  { id: "top", key: "classic.top", icon: "\u26F0" },
+  { id: "top", key: "classic.top", icon: "\u26F0\uFE0F" },
   { id: "bottom", key: "classic.bottom", icon: "\uD83D\uDC1F" },
   { id: "all", key: "classic.all", icon: "\uD83C\uDF0D" },
   { id: "game", key: "classic.game", icon: "\uD83C\uDFAF" },
