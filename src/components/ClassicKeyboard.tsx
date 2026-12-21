@@ -119,6 +119,9 @@ export function ClassicKeyboard({
               const content = (
                 <>
                   {label}
+                  {(key.code === "KeyF" || key.code === "KeyJ") && (
+                    <span aria-hidden="true" className="absolute bottom-1 h-0.5 w-4 bg-current" />
+                  )}
                   {steps.length > 0 && (
                     <span
                       aria-hidden="true"

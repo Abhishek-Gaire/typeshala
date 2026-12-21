@@ -149,6 +149,22 @@ function FreeView({
   );
 }
 
+// Touch typing finger for each physical key.
+const FINGERS: [string, string][] = [
+  ["Left little", "Backquote Digit1 KeyQ KeyA KeyZ"],
+  ["Left ring", "Digit2 KeyW KeyS KeyX"],
+  ["Left middle", "Digit3 KeyE KeyD KeyC"],
+  ["Left index", "Digit4 Digit5 KeyR KeyT KeyF KeyG KeyV KeyB"],
+  ["Right index", "Digit6 Digit7 KeyY KeyU KeyH KeyJ KeyN KeyM"],
+  ["Right middle", "Digit8 KeyI KeyK Comma"],
+  ["Right ring", "Digit9 KeyO KeyL Period"],
+  [
+    "Right little",
+    "Digit0 Minus Equal KeyP BracketLeft BracketRight Backslash Semicolon Quote Slash",
+  ],
+  ["Thumb", "Space"],
+];
+
 export function ClassicScreen({
   screen,
   level,
@@ -329,6 +345,8 @@ export function ClassicScreen({
 
   if (lesson.prompt === "") return <p role="alert">{text("state.empty")}</p>;
 
+  const nextCode = (unitSession === null ? "" : litCode) || expectedKeyCode();
+  const finger = FINGERS.find(([, codes]) => codes.split(" ").includes(nextCode))?.[0];
   return (
     <div
       ref={boxRef}
@@ -384,6 +402,22 @@ export function ClassicScreen({
           press={press}
           onTapKey={onTapKey}
         />
+        {!android && (
+          <div aria-label="status" className="-mx-4 flex gap-1 bg-[#d4d0c8] p-1 text-sm text-black">
+            {[
+              `Next finger: ${finger ?? "-"}`,
+              `${text("typing.wpm")}: ${String(session.wpm)}`,
+              `${text("typing.accuracy")}: ${String(session.accuracy)}%`,
+            ].map((item, i) => (
+              <span
+                key={i}
+                className={`border-2 border-t-[#808080] border-r-white border-b-white border-l-[#808080] px-3 py-0.5 ${i === 0 ? "flex-1" : "min-w-36"}`}
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

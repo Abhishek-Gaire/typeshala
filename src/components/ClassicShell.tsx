@@ -81,7 +81,7 @@ export function ClassicShell({
       }`}
     >
       <nav
-        className={`flex items-center gap-5 px-2 py-1 text-sm text-black ${android ? "pr-3" : ""}`}
+        className={`flex items-center px-2 py-1 text-black ${android ? "gap-5 pr-3 text-sm" : "gap-7 text-base"}`}
         aria-label="menu"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -245,12 +245,12 @@ export function ClassicShell({
             className={`flex flex-col items-center justify-center text-black ${
               android
                 ? "h-15 w-24 flex-none gap-1 px-1 py-0.5 text-xs"
-                : "min-h-16 min-w-24 flex-1 gap-0.5 px-3 py-1.5 text-xs"
+                : "min-h-22 min-w-30 flex-1 gap-1 px-3 py-2 text-sm"
             } ${screen === s.id ? `${SUNKEN} bg-[#d4d0c8] font-bold` : `${RAISED} bg-[#d4d0c8]`}`}
           >
             <span
               aria-hidden="true"
-              className={android ? "text-[26px] leading-none" : "text-4xl leading-none"}
+              className={android ? "text-[26px] leading-none" : "text-5xl leading-none"}
             >
               {s.icon}
             </span>
@@ -261,7 +261,7 @@ export function ClassicShell({
           className={`flex items-center ${RAISED} bg-[#d4d0c8] ${
             android
               ? "flex-col justify-center gap-0.5 px-3 py-0.5"
-              : "min-w-44 flex-col justify-center gap-0.5 px-3 py-1"
+              : "min-w-48 flex-col justify-center gap-1 px-3 py-1"
           }`}
           role="group"
           aria-label={text("classic.level")}
@@ -277,7 +277,7 @@ export function ClassicShell({
               className={`flex items-center gap-1 rounded-full border whitespace-nowrap text-black ${
                 android
                   ? "px-5 py-px text-[11px] leading-none"
-                  : "px-2 py-px text-[11px] leading-tight"
+                  : "px-4 py-0.5 text-sm leading-tight"
               } ${level === l ? `${SUNKEN} bg-white font-bold` : `${RAISED} bg-[#d4d0c8]`}`}
             >
               <span
@@ -294,11 +294,11 @@ export function ClassicShell({
           className={`flex ${SUNKEN} bg-[#d4d0c8] ${
             android
               ? "ml-auto flex-col items-start gap-1.5 px-1.5 py-0.5"
-              : "min-w-56 flex-col gap-1 px-3 py-1"
+              : "min-w-64 flex-col gap-1 px-3 py-1"
           }`}
         >
           <div
-            className={`flex gap-1 ${android ? "text-xl" : "text-xl"}`}
+            className={`flex ${android ? "gap-1 text-xl" : "gap-3 text-3xl"}`}
             role="group"
             aria-label="language"
           >
@@ -341,7 +341,7 @@ export function ClassicShell({
           </div>
           <div className={android ? "flex items-center gap-2" : "contents"}>
             <label
-              className={`flex items-center gap-1 text-black ${android ? "text-[10px]" : "text-xs"}`}
+              className={`flex items-center gap-1 text-black ${android ? "text-[10px]" : "text-sm"}`}
             >
               {text("classic.name")}
               <input
@@ -353,7 +353,7 @@ export function ClassicShell({
               />
             </label>
             <p
-              className={`whitespace-nowrap text-black ${android ? "text-[10px]" : "text-xs"}`}
+              className={`whitespace-nowrap text-black ${android ? "text-[10px]" : "text-sm"}`}
               aria-live="polite"
             >
               {text("classic.avgSpeed")}: {Math.round(avgWpm)} w/m
