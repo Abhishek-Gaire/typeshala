@@ -68,7 +68,7 @@ function speedFor(level: number): number {
 
 import { advanceRoman } from "./romanize";
 
- /** Random source for spawns. Inject a stub in tests for deterministic runs. */
+/** Random source for spawns. Inject a stub in tests for deterministic runs. */
 export type Rng = () => number;
 
 /** Start a run from a cleaned word list. Empty list throws. */

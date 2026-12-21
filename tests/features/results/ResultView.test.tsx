@@ -51,9 +51,7 @@ function ResultViewStub({
       <div className="mt-6 flex gap-3">
         <button onClick={onAgain}>{t("result.again")}</button>
         {hasNext && <button onClick={onNext}>{t("result.next")}</button>}
-        <button onClick={onLessons}>
-          {t("result.lessons")}
-        </button>
+        <button onClick={onLessons}>{t("result.lessons")}</button>
       </div>
     </section>
   );
