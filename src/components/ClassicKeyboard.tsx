@@ -23,7 +23,8 @@ export function ClassicKeyboard({
   litCode,
   shiftCode,
   wrongKey,
-  fingerHint,
+  sequenceCodes = [],
+  sequenceText,
   press,
   onTapKey,
 }: {
@@ -34,7 +35,10 @@ export function ClassicKeyboard({
   /** Opposite hand Shift to light with the lit key, empty when Shift is not needed. */
   shiftCode?: string;
   wrongKey?: string | null;
-  fingerHint?: string;
+  /** Key codes still to press for a multi-key char, current key first. */
+  sequenceCodes?: string[];
+  /** Spoken form of the sequence, hidden visually. */
+  sequenceText?: string;
   press?: KeyPress | null;
   /**
    * Touch and mouse input path (spec 0016). When present, char keys, space,
@@ -59,7 +63,7 @@ export function ClassicKeyboard({
         className={
           android
             ? "mx-auto mb-0 flex min-h-0 w-full max-w-full flex-1 flex-col justify-center overflow-hidden bg-[#d4d0c8] p-1"
-            : "mx-auto mt-auto mb-[10px] flex max-h-[55vh] min-h-[42.5vh] w-[75vw] max-w-full min-w-[640px] flex-col justify-center overflow-hidden bg-[#d4d0c8] p-2 shadow-lg"
+            : "mx-auto mt-auto mb-2.5 flex max-h-[55vh] min-h-[42.5vh] w-[75vw] max-w-full min-w-160 flex-col justify-center overflow-hidden bg-[#d4d0c8] p-2 shadow-lg"
         }
         aria-label="keyboard"
       >
@@ -73,13 +77,18 @@ export function ClassicKeyboard({
               const missed = key.code !== "" && key.code === wrong && !active;
               const pressed = press !== null && press !== undefined && key.code === press.code;
               const glyph = glyphForKey(key, layout);
+              const steps =
+                sequenceCodes.length > 1
+                  ? sequenceCodes.flatMap((c, n) => (c === key.code ? [n + 1] : []))
+                  : [];
+              const queued = !active && steps.length > 0;
               const wide =
                 key.kind === "space"
                   ? "flex-[8]"
                   : key.kind === "modifier"
                     ? "flex-[1.8]"
                     : "flex-1";
-              const face = `flex min-w-0 items-center justify-center overflow-hidden px-1 text-center leading-none text-black ${android ? "py-0.5 text-[clamp(0.6rem,1.2vw,0.9rem)]" : "py-[clamp(0.5rem,2.5vh,1.25rem)] text-[clamp(0.75rem,1.5vw,1.125rem)]"} ${wide} ${
+              const face = `relative flex min-w-0 items-center justify-center overflow-hidden px-1 text-center leading-none text-black ${android ? "py-0.5 text-[clamp(0.6rem,1.2vw,0.9rem)]" : "py-[clamp(0.5rem,2.5vh,1.25rem)] text-[clamp(0.75rem,1.5vw,1.125rem)]"} ${wide} ${
                 pressed
                   ? press.correct
                     ? "border-2 border-[#4d7c0f] bg-[#65a30d] font-bold text-white"
@@ -88,9 +97,11 @@ export function ClassicKeyboard({
                     ? "border-2 border-[#808080] bg-[#ff0000] font-bold text-white"
                     : missed
                       ? "border-2 border-[#ff0000] bg-[#ffcccc]"
-                      : key.kind === "char"
-                        ? `${RAISED} bg-[#f5f5f5] text-[#0000aa]`
-                        : `${RAISED} bg-[#808000]`
+                      : queued
+                        ? "border-2 border-[#1d4ed8] bg-[#bfdbfe] font-bold"
+                        : key.kind === "char"
+                          ? `${RAISED} bg-[#f5f5f5] text-[#0000aa]`
+                          : `${RAISED} bg-[#808000]`
               }`;
               const label =
                 key.kind === "char" ? (
@@ -105,6 +116,19 @@ export function ClassicKeyboard({
                 ) : (
                   <span className="text-xs">{key.base}</span>
                 );
+              const content = (
+                <>
+                  {label}
+                  {steps.length > 0 && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0.5 right-1 text-[10px] leading-none font-bold"
+                    >
+                      {steps.join(" ")}
+                    </span>
+                  )}
+                </>
+              );
               const tappable =
                 onTapKey !== undefined &&
                 (key.kind === "char" || key.kind === "space" || key.code === "Backspace");
@@ -123,7 +147,7 @@ export function ClassicKeyboard({
                       tap(key);
                     }}
                   >
-                    {label}
+                    {content}
                   </button>
                 );
               }
@@ -134,17 +158,13 @@ export function ClassicKeyboard({
                   style={pressed ? { animation: "classic-key-press 160ms ease-out" } : undefined}
                   className={face}
                 >
-                  {label}
+                  {content}
                 </span>
               );
             })}
           </div>
         ))}
-        {fingerHint !== undefined && fingerHint !== "" && (
-          <p className={`text-center text-black ${android ? "mt-0.5 text-xs" : "mt-2 text-sm"}`}>
-            {fingerHint}
-          </p>
-        )}
+        {sequenceCodes.length > 1 && <p className="sr-only">{sequenceText}</p>}
       </div>
     </>
   );

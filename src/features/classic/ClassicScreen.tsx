@@ -362,7 +362,13 @@ export function ClassicScreen({
           <ClassicPrompt
             units={pageUnits}
             typed={pageTyped}
-            pending={lesson.layout === "traditional" ? traditional.pendingMark : undefined}
+            pending={
+              lesson.layout === "traditional"
+                ? traditional.pendingMark
+                : lesson.layout === "romanized"
+                  ? romanized.pending
+                  : undefined
+            }
             pageIndex={activePage}
             pageTotal={pageTotal}
           />
@@ -373,11 +379,8 @@ export function ClassicScreen({
           litCode={unitSession === null ? undefined : litCode}
           shiftCode={shiftCode === "" ? undefined : shiftCode}
           wrongKey={session.wrongKey}
-          fingerHint={
-            unitSession !== null && unitSession.sequenceHint.length > 1
-              ? unitSession.sequenceHint.split("").join(" ")
-              : undefined
-          }
+          sequenceCodes={unitSession?.sequenceHint.split("").map((ch) => codeForChar(ch, layout))}
+          sequenceText={unitSession?.sequenceHint.split("").join(" ")}
           press={press}
           onTapKey={onTapKey}
         />

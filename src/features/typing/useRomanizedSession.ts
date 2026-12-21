@@ -11,6 +11,8 @@ import type { SessionApi } from "./useTypingSession";
 export interface RomanizedSessionApi extends SessionApi {
   /** Remaining roman keys for the next unit, empty for spaces or unknown. */
   sequenceHint: string;
+  /** Roman keys typed so far for the unfinished char. */
+  pending: string;
 }
 
 interface RomanState {
@@ -100,6 +102,7 @@ export function useRomanizedSession(prompt: string, fingerGuidance: boolean): Ro
     hint: mapped?.key ?? "",
     finger: fingerGuidance ? (mapped?.finger ?? "") : "",
     sequenceHint,
+    pending: buffer,
     finalErrors,
     typeChar(char: string) {
       if (done) return;

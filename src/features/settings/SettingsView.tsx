@@ -3,7 +3,6 @@ import type { LayoutId, Theme, UiLanguage } from "../../domain/datastore";
 import type { PromptSize } from "../../styles/tokens";
 import type { StringKey } from "../../i18n/keys";
 import type { VersionState } from "../../hooks/useUiSettings";
-import { Button } from "../../components/Button";
 import { VersionLine } from "../../components/VersionLine";
 
 export interface SettingsViewProps {
@@ -26,12 +25,55 @@ export interface SettingsViewProps {
 
 function Group(props: { label: string; children: React.ReactNode }) {
   return (
-    <section className="mb-6">
-      <h2 className="mb-2 text-lg font-semibold">{props.label}</h2>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={props.label}>
+    <section className="mt-6 md:grid md:grid-cols-[11rem_1fr] md:items-center md:gap-6">
+      <h2 className="mb-2 text-base font-semibold md:mb-0">{props.label}</h2>
+      <div role="group" aria-label={props.label}>
         {props.children}
       </div>
     </section>
+  );
+}
+
+interface Option<T> {
+  value: T;
+  label: StringKey;
+  /** Decorative sample shown above the label. */
+  sample?: string;
+}
+
+/** One-of-many control. Selection is shown by fill and exposed via aria-pressed. */
+function Choices<T extends string | boolean>(props: {
+  options: readonly Option<T>[];
+  selected: T;
+  onSelect: (value: T) => void;
+  text: (key: StringKey) => string;
+}) {
+  return (
+    <div className="grid auto-cols-fr grid-flow-col gap-1 rounded-2xl bg-(--color-keyface) p-1">
+      {props.options.map((o) => {
+        const on = o.value === props.selected;
+        return (
+          <button
+            key={String(o.value)}
+            type="button"
+            aria-pressed={on}
+            onClick={() => {
+              props.onSelect(o.value);
+            }}
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-2 py-2 text-sm leading-tight font-semibold ${
+              on ? "bg-(--color-brand) text-(--color-surface)" : "hover:bg-(--color-chrome)"
+            }`}
+          >
+            {o.sample && (
+              <span aria-hidden="true" className="text-3xl leading-10">
+                {o.sample}
+              </span>
+            )}
+            {props.text(o.label)}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -40,116 +82,73 @@ export function SettingsView(props: SettingsViewProps) {
   return (
     <div>
       <Group label={text("settings.layout")}>
-        <Button
-          variant={props.layout === "qwerty" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onLayout("qwerty");
-          }}
-        >
-          {text("layout.english")}
-        </Button>
-        <Button
-          variant={props.layout === "romanized" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onLayout("romanized");
-          }}
-        >
-          {text("layout.romanized")}
-        </Button>
-        <Button
-          variant={props.layout === "traditional" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onLayout("traditional");
-          }}
-        >
-          {text("layout.traditional")}
-        </Button>
+        <Choices<LayoutId>
+          text={text}
+          selected={props.layout}
+          onSelect={props.onLayout}
+          options={[
+            { value: "qwerty", label: "layout.english", sample: "Aa" },
+            { value: "romanized", label: "layout.romanized", sample: "अ" },
+            { value: "traditional", label: "layout.traditional", sample: "क" },
+          ]}
+        />
       </Group>
       <Group label={text("settings.language")}>
-        <Button
-          variant={props.locale === "en" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onLocale("en");
-          }}
-        >
-          {text("lang.english")}
-        </Button>
-        <Button
-          variant={props.locale === "ne" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onLocale("ne");
-          }}
-        >
-          {text("lang.nepali")}
-        </Button>
+        <Choices<UiLanguage>
+          text={text}
+          selected={props.locale}
+          onSelect={props.onLocale}
+          options={[
+            { value: "en", label: "lang.english" },
+            { value: "ne", label: "lang.nepali" },
+          ]}
+        />
       </Group>
       <Group label={text("settings.theme")}>
-        <Button
-          variant={props.theme === "light" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onTheme("light");
-          }}
-        >
-          {text("theme.light")}
-        </Button>
-        <Button
-          variant={props.theme === "dark" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onTheme("dark");
-          }}
-        >
-          {text("theme.dark")}
-        </Button>
-        <Button
-          variant={props.theme === "system" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onTheme("system");
-          }}
-        >
-          {text("theme.system")}
-        </Button>
+        <Choices<Theme>
+          text={text}
+          selected={props.theme}
+          onSelect={props.onTheme}
+          options={[
+            { value: "light", label: "theme.light" },
+            { value: "dark", label: "theme.dark" },
+            { value: "system", label: "theme.system" },
+          ]}
+        />
       </Group>
       <Group label={text("settings.sound")}>
-        <Button
-          variant={props.sound ? "primary" : "quiet"}
-          onClick={() => {
-            props.onSound(true);
-          }}
-        >
-          {text("sound.on")}
-        </Button>
-        <Button
-          variant={!props.sound ? "primary" : "quiet"}
-          onClick={() => {
-            props.onSound(false);
-          }}
-        >
-          {text("sound.off")}
-        </Button>
+        <Choices<boolean>
+          text={text}
+          selected={props.sound}
+          onSelect={props.onSound}
+          options={[
+            { value: true, label: "sound.on" },
+            { value: false, label: "sound.off" },
+          ]}
+        />
       </Group>
       <Group label={text("settings.promptSize")}>
-        <Button
-          variant={props.promptSize === "standard" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onPromptSize("standard");
-          }}
-        >
-          {text("size.standard")}
-        </Button>
-        <Button
-          variant={props.promptSize === "large" ? "primary" : "quiet"}
-          onClick={() => {
-            props.onPromptSize("large");
-          }}
-        >
-          {text("size.large")}
-        </Button>
+        <Choices<PromptSize>
+          text={text}
+          selected={props.promptSize}
+          onSelect={props.onPromptSize}
+          options={[
+            { value: "standard", label: "size.standard" },
+            { value: "large", label: "size.large" },
+          ]}
+        />
       </Group>
       <Group label={text("settings.about")}>
-        <VersionLine version={props.version} versionState={props.versionState} text={props.text} />
-        <Button variant="quiet" onClick={props.onGetUpdates}>
-          {text("settings.getUpdates")}
-        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--color-chrome) pt-3">
+          <VersionLine version={props.version} versionState={props.versionState} text={text} />
+          <button
+            type="button"
+            onClick={props.onGetUpdates}
+            className="min-h-12 rounded-xl border border-(--color-chrome) px-4 text-sm font-semibold hover:bg-(--color-keyface)"
+          >
+            {text("settings.getUpdates")}
+          </button>
+        </div>
       </Group>
     </div>
   );
