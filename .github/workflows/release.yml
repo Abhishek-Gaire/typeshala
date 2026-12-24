@@ -110,18 +110,22 @@ jobs:
       - name: build signed APK and AAB
         run: npm run tauri -- android build --apk --aab
 
+      # Tauri expects Gradle's default names; copy to clean names for release assets.
       # APK is the user installable file; AAB is the Google Play upload.
-      - name: attach APK and AAB to the draft release
+      - name: name and attach APK and AAB to the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version=$(node -p "require('./src-tauri/tauri.conf.json').version")
-          find src-tauri/gen/android/app/build/outputs \( -name "*.apk" -o -name "*.aab" \) \
-            -exec gh release upload "v$version" {} --clobber \;
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
+          aab=$(find src-tauri/gen/android/app/build/outputs/bundle -name '*.aab' -printf '%T@ %p\n' | sort -n | tail -1 | cut -d' ' -f2-)
+          cp "$apk" typeshala.apk
+          cp "$aab" typeshala.aab
+          gh release upload "v$version" typeshala.apk typeshala.aab --clobber
 
       - uses: actions/upload-artifact@v4
         with:
           name: typeshala-android
           path: |
-            src-tauri/gen/android/app/build/outputs/apk/**/*.apk
-            src-tauri/gen/android/app/build/outputs/bundle/**/*.aab
+            typeshala.apk
+            typeshala.aab
