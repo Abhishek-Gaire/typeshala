@@ -3,6 +3,8 @@
 **Date**: 2026-09-15
 **Status**: Accepted
 
+> **UI retired:** the classic shell (spec 0012) stopped routing to this screen, and the cleanup tracked in scope #27 removed the results UI. `src/domain/progress.ts` plus `getProgress` remain under `src/` pending the restore-or-remove decision there.
+
 ## Summary
 
 This spec adds a progress screen to the tutor you already use. You open progress and read WPM trend (words per minute over time, typing speed) plus accuracy trend plus lessons done from saved results. It means learning gain stays visible with no new save shapes.

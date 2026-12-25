@@ -4,7 +4,7 @@
 
 - **Language / Runtime**: TypeScript, Node 20 min, Rust stable
 - **Framework**: Tauri v2 latest, 2.11 line plus React plus Vite
-- **Key dependencies**: `@tauri-apps/api`, `@tauri-apps/plugin-opener`, `@tauri-apps/plugin-store`, Zustand soon, Tailwind CSS
+- **Key dependencies**: `@tauri-apps/api`, `@tauri-apps/plugin-opener` (JS), Rust `tauri-plugin-store` plus `tauri-plugin-opener`, Tailwind CSS. Zustand is not installed (see the Zustand section below).
 - **Package manager**: npm
 
 ## Build approach
@@ -51,8 +51,8 @@ Preeti typing truth lives in `src/domain/preeti.ts`. Chart disagreements, the re
 - Document public APIs with short comments. One steady error shape across bridge plus UI.
 - Validate settings at start with safe defaults. Keep UI usable by keyboard with large prompt text.
 - Conventional commits. Messages like `feat: add lesson view`.
-- Tooling chosen: `eslint` plus `prettier`, `vitest` for unit plus integration. Install lands in `/develop tooling`.
-- Before commit run lint plus format plus typecheck.
+- Tooling installed: `eslint` plus `prettier`, `vitest` for unit plus integration.
+- Before commit run lint plus format plus typecheck plus test.
 
 ## UI base (spec 0003)
 

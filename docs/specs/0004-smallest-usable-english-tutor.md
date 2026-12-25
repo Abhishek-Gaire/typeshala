@@ -3,6 +3,8 @@
 **Date**: 2026-09-14
 **Status**: Accepted
 
+> **UI superseded:** the picker plus result screens this spec built were retired by spec 0012 (classic shell) and removed in the scope #27 cleanup. The domain scoring it locked (`src/domain/scoring.ts`) remains the live engine.
+
 ## Summary
 
 This spec shapes the first usable tutor you can learn with tomorrow. It covers one short English lesson with live scoring plus key guidance plus saved results. All work stays on your own machine with plain and friendly screens.

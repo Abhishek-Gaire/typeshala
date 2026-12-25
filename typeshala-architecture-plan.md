@@ -1,5 +1,7 @@
 # Typeshala — Architectural Plan
 
+> **Historical — pre-build plan, not current architecture.** Written before the scaffold landed. The shipped structure (`src/domain/`, `src/features/`, `src/components/`, `src/infrastructure/`), the JSON store plugin (no SQLite), no Zustand (never installed), and GPL-3.0-only (relicensed from MIT in v1.0.3) supersede the choices below. Current truth: `docs/specs/0001-stack-and-architecture/`, `docs/scope/scope.md`, and `AGENTS.md`.
+
 ### Cross-platform typing tutor (English + Nepali) built with Tauri + React
 
 ---

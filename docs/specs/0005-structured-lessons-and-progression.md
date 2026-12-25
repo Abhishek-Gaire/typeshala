@@ -3,6 +3,8 @@
 **Date**: 2026-09-15
 **Status**: Accepted
 
+> **UI superseded:** the lesson picker plus result screens this spec built were retired by spec 0012 (classic shell) and removed in the scope #27 cleanup. The progression domain (`src/domain/progression.ts`) remains in the tree.
+
 ## Summary
 
 This spec adds ordered lessons and clear unlock rules to the tutor you already use. Lessons group by stage from home row outward to words then sentences. Finish a lesson to open the next one, and the picker shows your best score per lesson.

@@ -9,35 +9,38 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 
 ## At a glance
 
-| #   | Feature                                   | Phase       | Status  |
-| --- | ----------------------------------------- | ----------- | ------- |
-| 1   | Stack and architecture                    | Foundation  | done    |
-| 2   | Coding standards and tooling              | Foundation  | done    |
-| 3   | Data model local store                    | Foundation  | done    |
-| 4   | Design system and bilingual UI foundation | Foundation  | done    |
-| 5   | Smallest usable English tutor             | Release 1   | done    |
-| 6   | Structured lessons and progression        | Release 2   | done    |
-| 7   | Nepali Romanized layout                   | Release 3   | done    |
-| 8   | Nepali Traditional Preeti layout          | Release 3   | done    |
-| 9   | Progress trends and stats screen          | Release 4   | done    |
-| 10  | Settings language and themes              | Release 4   | done    |
-| 11  | Bonus Ramayana game                       | Release 5   | done    |
-| 12  | Polish and packaging three systems        | Release 6   | done    |
-| 13  | Classic practice screens                  | Release 7   | done    |
-| 14  | Single line prompt paging                 | Release 7   | done    |
-| 15  | Nepali Traditional drill content pattern  | Release 7   | done    |
-| 16  | Android immersive plus touch board        | Release 8   | done    |
-| 17  | Release pipeline with mirrored CI         | Release 9   | done    |
-| 18  | Dynamic classic drill generation          | Release 10  | done    |
-| 19  | Preeti map correction and lesson coverage | Release 11  | done    |
-| 20  | All own syllabus                          | Release 12  | done    |
-| 21  | All drill feel from real use              | Release 13  | planned |
-| 22  | Preeti legacy conjunct gaps               | Release 14  | done    |
-| 23  | Rare conjuncts score as one unit          | Release 15  | done    |
-| 24  | Nepali Romanized classic access           | Release 16  | done    |
-| 25  | Romanized typing in the bonus game        | Release 17  | planned |
-| 26  | App version and update link               | Release 18  | done    |
-| 27  | Unused results and progress cleanup       | Maintenance | planned |
+| #   | Feature                                    | Phase       | Status      |
+| --- | ------------------------------------------ | ----------- | ----------- |
+| 1   | Stack and architecture                     | Foundation  | done        |
+| 2   | Coding standards and tooling               | Foundation  | done        |
+| 3   | Data model local store                     | Foundation  | done        |
+| 4   | Design system and bilingual UI foundation  | Foundation  | done        |
+| 5   | Smallest usable English tutor              | Release 1   | done        |
+| 6   | Structured lessons and progression         | Release 2   | done        |
+| 7   | Nepali Romanized layout                    | Release 3   | done        |
+| 8   | Nepali Traditional Preeti layout           | Release 3   | done        |
+| 9   | Progress trends and stats screen           | Release 4   | done        |
+| 10  | Settings language and themes               | Release 4   | done        |
+| 11  | Bonus Ramayana game                        | Release 5   | done        |
+| 12  | Polish and packaging three systems         | Release 6   | done        |
+| 13  | Classic practice screens                   | Release 7   | done        |
+| 14  | Single line prompt paging                  | Release 7   | done        |
+| 15  | Nepali Traditional drill content pattern   | Release 7   | done        |
+| 16  | Android immersive plus touch board         | Release 8   | done        |
+| 17  | Release pipeline with mirrored CI          | Release 9   | done        |
+| 18  | Dynamic classic drill generation           | Release 10  | done        |
+| 19  | Preeti map correction and lesson coverage  | Release 11  | done        |
+| 20  | All own syllabus                           | Release 12  | done        |
+| 21  | All drill feel from real use               | Release 13  | planned     |
+| 22  | Preeti legacy conjunct gaps                | Release 14  | done        |
+| 23  | Rare conjuncts score as one unit           | Release 15  | done        |
+| 24  | Nepali Romanized classic access            | Release 16  | done        |
+| 25  | Romanized typing in the bonus game         | Release 17  | done        |
+| 26  | App version and update link                | Release 18  | done        |
+| 27  | Unused results and progress cleanup        | Maintenance | in-progress |
+| 28  | Android compact chrome and safe areas      | Release 19  | done        |
+| 29  | Fluid settings and keyboard sequence hints | Release 19  | done        |
+| 30  | Desktop chrome enlargement and status bar  | Release 19  | done        |
 
 ## Foundations
 
@@ -101,7 +104,7 @@ Type one English lesson against a prompt with live WPM and accuracy, virtual key
   - [x] Error states plus keyboard focus plus bilingual strings (AC-5, AC-6)
 - [x] Verify it: `/check verify smallest usable English tutor` (live run: picker plus typing plus save plus restart proven; AC-5 error forcing skipped)
 - [x] Test it: `/test smallest usable English tutor` (36 tests green, scoring plus key map locked)
-      Spec [0004](../specs/0004-smallest-usable-english-tutor.md) · code in `src/domain/scoring.ts`, `src/domain/keymap.ts`, `src/features/lessons/`, `src/features/typing/`, `src/features/results/`, `src/App.tsx`
+      Spec [0004](../specs/0004-smallest-usable-english-tutor.md) · code in `src/domain/scoring.ts`, `src/domain/keymap.ts`, `src/features/lessons/`, `src/features/typing/`, `src/features/results/`, `src/App.tsx` (picker plus result screens since retired by the classic shell, spec 0012; domain scoring stays)
 
 ## Release 2: grow with structure
 
@@ -116,7 +119,7 @@ Grow the tutor with ordered lessons per row, words, sentences, best scores, and 
   - [x] Picker groups plus result next button (AC-1, AC-3, AC-4)
   - [x] Empty plus corrupt fallback (AC-5, AC-6)
 - [x] Verify it: `/check verify structured lessons and progression`
-      Spec [0005](../specs/0005-structured-lessons-and-progression.md) · code in `src/domain/progression.ts`, `src/features/lessons/LessonPicker.tsx`, `src/features/results/ResultView.tsx`, `src/App.tsx`
+      Spec [0005](../specs/0005-structured-lessons-and-progression.md) · code in `src/domain/progression.ts`, `src/features/lessons/LessonPicker.tsx`, `src/features/results/ResultView.tsx`, `src/App.tsx` (picker plus result screens since retired by the classic shell, spec 0012; progression domain stays)
 
 ## Release 3: Nepali layouts
 
@@ -159,7 +162,7 @@ Show WPM trend, accuracy trend, and lessons done from saved results so learning 
 - [x] Design it (spec): `/architect progress trends and stats screen`
       Spec [0008](../specs/0008-progress-trends-and-stats-screen.md)
 - [x] Build it: `/develop progress trends and stats screen`
-      Spec [0008](../specs/0008-progress-trends-and-stats-screen.md) · code in `src/domain/progress.ts`, `src/features/progress/ProgressView.tsx`, `src/App.tsx`
+      Spec [0008](../specs/0008-progress-trends-and-stats-screen.md) · code in `src/domain/progress.ts`, `src/features/progress/ProgressView.tsx`, `src/App.tsx` (progress screen since retired by the classic shell, spec 0012; `progress.ts` cleanup pending in #27)
   - [x] Progress selectors plus trend points plus lessons done
   - [x] Progress view plus layout filter
   - [x] Nav plus loading plus empty plus error states
@@ -221,7 +224,7 @@ Bring back the classic six screen shell (Home, Top, Bottom, All, Game, Free) wit
 ### 14. Single line prompt paging · done
 
 Show the classic drill target as one page of whole groups at a time with a slide plus a line counter, keeping scoring plus keyboard plus save unchanged.
-**Done when:** the active page shows only its target slice plus typed slice plus `Line X of Y`, groups never split, page edge plus backspace plus restart behave, and slide respects reduced motion.
+**Done when:** the active page shows only its target slice plus typed slice with no counter row, groups never split, page edge plus backspace plus restart behave, and slide respects reduced motion.
 
 - [x] Design it (spec): `/architect single line prompt paging`
 - [x] Build it: `/develop single line prompt paging`
@@ -254,7 +257,7 @@ Run the classic tutor fullscreen on Android in landscape with the status bar hid
 **Done when:** the app launches in landscape with bars hidden, board taps type with physical parity and no device keyboard, swipe reveals bars that auto hide, and rotation stays locked.
 
 - [x] Design it (spec): `/architect android immersive input fixes`
-- [ ] Build it: `/develop android immersive input fixes`
+- [x] Build it: `/develop android immersive input fixes`
   - [x] Native immersive shell: manifest lock plus sticky bars plus core pin (AC-2, AC-3, AC-4)
   - [x] Board tap path plus device keyboard suppressed (AC-1)
   - [x] Debug APK device test (AC-1, AC-2, AC-3, AC-4)
@@ -266,10 +269,10 @@ Run the classic tutor fullscreen on Android in landscape with the status bar hid
 ### 17. Release pipeline with mirrored CI · done
 
 Build desktop installers for all three systems on every push to the release branch through GitHub Actions, with GitLab as source of truth push mirrored to GitHub, so each release ships from a draft with all assets attached.
-**Done when:** pushing to release turns green on all four jobs and yields a draft release holding the nine installer assets.
+**Done when:** pushing to release turns green on all five jobs and yields a draft release holding the nine desktop installer assets plus the Android APK and AAB.
 
-- [x] Build it: release workflow with four job matrix (macOS arm64 plus x64, Ubuntu, Windows) on `tauri-action`
-- [x] Verify it: green CI run plus draft release with 9 assets plus AppImage smoke test on device host
+- [x] Build it: release workflow with four-leg desktop matrix (macOS arm64 plus x64, Ubuntu, Windows) on `tauri-action`, plus a signed Android APK/AAB job (`typeshala.apk`, `typeshala.aab`) that runs after them
+- [x] Verify it: green CI run plus draft release with 11 assets plus AppImage smoke test on device host
       Code in `.github/workflows/release.yml`
 
 ## Release 10: drill generation
@@ -387,12 +390,14 @@ Bring the Romanized layout into the classic practice path so it works like Engli
 
 ## Release 17: game roman access
 
-### 25. Romanized typing in the bonus game · planned · from spec 0022
+### 25. Romanized typing in the bonus game · done · from spec 0022
 
-The game still matches raw keys against prompt chars, so the Devanagari prompts in its pool are unreachable in every layout. Spec 0022 parked this as its own slice.
+The game matched raw keys against prompt chars, so the Devanagari prompts in its pool were unreachable in the Romanized layout. Shipped in `7839135` (v1.0.4): `typeGame` converts romanized key sequences to Devanagari for prompt matching when the layout is romanized; lesson data unchanged.
 **Done when:** a Devanagari game prompt is typeable in the active layout, with lesson data unchanged.
 
-- [ ] Decide it (spec): `/architect romanized bonus game`
+- [ ] Decide it (spec): `/architect romanized bonus game` (skipped — built directly without a separate spec)
+- [x] Build it: romanized layout field on game state plus conversion in `typeGame`, layout passed through `GameView`
+      Code in `src/domain/game.ts`, `src/features/game/GameView.tsx`
 
 ## Release 18: version and updates
 
@@ -412,13 +417,41 @@ The About dialog claims version 1.0.0 while the shipped app is 1.0.1, because th
   - [x] Tests for bridge, hook, both views, and i18n (AC-2, AC-3, AC-4, AC-6, AC-7, AC-10, AC-11)
 - [x] Verify it: `/check verify app version and update link`
 
+## Release 19: post-1.0.3 polish
+
+### 28. Android compact chrome and safe areas · done
+
+Compact single-row classic chrome on Android with safe-area insets so practice fits one screen without scrolling, the Game toolbar button hidden on Android (physical keyboard only), and the Top toolbar icon rendered as a color emoji there. Shipped in `f5b7fe5`, `7776caa`, and `39c11c3` (v1.0.4).
+**Done when:** Android practice fits one screen, the game button is absent, and key glyphs stay clear of the camera cutout.
+
+- [x] Build it: compact chrome plus safe-area insets plus hidden game button plus color-emoji Top icon
+      Code in `src/components/ClassicShell.tsx`, `src/components/ClassicKeyboard.tsx`, `src/App.tsx`
+
+### 29. Fluid settings and keyboard sequence hints · done
+
+Settings page follows the theme and fills wide screens instead of a narrow column, layout pickers show each script's glyph (`Aa` / `अ` / `क`), and multi-key sequences carry numbered badges on the keys still to press. Shipped in `5b4ce8c` (v1.0.4).
+**Done when:** settings reads the same in both themes at any width, and every key still to press in a sequence is badged in order.
+
+- [x] Build it: fluid settings page plus glyph layout pickers plus numbered sequence badges on the keyboard
+      Code in `src/features/settings/SettingsView.tsx`, `src/components/ClassicKeyboard.tsx`
+
+### 30. Desktop chrome enlargement and typing status bar · done
+
+Enlarged desktop classic chrome and a live typing status bar under the practice area. Shipped in `74e6d5e` (v1.0.4).
+**Done when:** the desktop shell scales up with the larger chrome and live speed/accuracy figures stay visible while typing.
+
+- [x] Build it: enlarged desktop chrome plus typing status bar
+      Code in `src/components/ClassicShell.tsx`, `src/features/classic/ClassicScreen.tsx`
+
 ## Maintenance
 
-### 27. Unused results and progress cleanup · planned
+### 27. Unused results and progress cleanup · in-progress
 
-Since the classic shell (spec 0012) stopped routing to the result and progress screens, `ResultView`, `ResultCard`, `src/domain/progress.ts`, and `getProgress` are reached only by tests. A scan also found dead token exports (`colors`, `radius`) and exports used only inside their own file. Decide whether the trends screen returns or the leftovers go, then remove what stays unused.
+Since the classic shell (spec 0012) stopped routing to the result and progress screens, `ResultView`, `ResultCard`, `src/domain/progress.ts`, and `getProgress` were reached only by tests. A scan also found dead token exports (`colors`, `radius`) and exports used only inside their own file. Partially shipped in `7839135` (v1.0.4): `ResultView`, `ResultCard`, and the dead `colors`/`radius` token exports are removed. Still open: `src/domain/progress.ts` and `getProgress` remain under `src/` reached only by tests, so the trends-screen decision (restore or remove) is not yet made.
 **Done when:** the future of the trends screen is decided, nothing under `src/` is reached only by tests or not at all except intentional test surface, and every remaining export has a real consumer.
 
+- [x] Remove `ResultView`, `ResultCard`, and dead `colors`/`radius` token exports (`7839135`)
+- [ ] Decide whether `src/domain/progress.ts` plus `getProgress` go or the trends screen returns, then remove what stays unused
 - [ ] Design it (spec): `/architect unused results and progress cleanup`
 
 ## Deferred

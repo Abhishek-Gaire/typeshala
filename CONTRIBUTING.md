@@ -16,7 +16,7 @@ Requirements: Node 20+, Rust stable toolchain.
 
 ## Project conventions
 
-- **Architecture layers**: `domain` holds typing rules, `application` holds use cases, `infrastructure` holds store plus Tauri bridge, `presentation` holds React views. Outer layers depend on inner ones, never the reverse.
+- **Architecture layers**: `domain` holds typing rules, `infrastructure` holds store plus Tauri bridge, React views live under `features/` plus shared `components/`. Outer layers depend on inner ones, never the reverse.
 - **Domain has zero framework imports.** All Tauri bridge calls pass through a thin typed wrapper.
 - **Strict types everywhere.** No loose `any`. Fix type errors before commit.
 - **Group by feature** under `src/features/`. Shared UI and helpers live outside features.

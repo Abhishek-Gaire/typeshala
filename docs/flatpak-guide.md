@@ -1,7 +1,7 @@
 # Flatpak and Flathub: step-by-step guide
 
 **Status:** not started. Nothing in this guide has been applied to the repo.
-**Written:** October 6, 2026, against Typeshala v1.0.1 and Tauri v2.
+**Written:** October 6, 2026, against Typeshala v1.0.1 and Tauri v2. The release-specific values below (version, deb URL, `sha256`, release entry) are a v1.0.1 example — recompute them for the current release before submitting. License references were updated to GPL-3.0-only (the license since v1.0.3).
 **Goal:** get `flatpak install flathub com.abhishek.typeshala` working for users.
 
 ---
@@ -146,8 +146,8 @@ Create `docs/flatpak.metainfo.xml`:
     <display_length compare="ge">360</display_length>
   </recommends>
   <summary>Type Nepali and English</summary>
-  <metadata_license>MIT</metadata_license>
-  <project_license>MIT</project_license>
+  <metadata_license>GPL-3.0-only</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
   <url type="homepage">https://typeshala.abhishekgaire.com.np</url>
   <url type="bugtracker">https://gitlab.com/abhishek_gaire/typeshala/-/issues</url>
   <url type="vcs-browser">https://gitlab.com/abhishek_gaire/typeshala</url>
@@ -162,12 +162,12 @@ Create `docs/flatpak.metainfo.xml`:
       Romanized Nepali, and Traditional Preeti, the legacy Nepali key layout that turns
       familiar QWERTY key positions into Devanagari text.
     </p>
-    <p>Practice with live speed and accuracy scoring, progress trends, and themes.</p>
+    <p>Practice with live speed and accuracy scoring and themes.</p>
     <ul>
       <li>English QWERTY, Romanized Nepali and Traditional Preeti layouts</li>
       <li>Structured lessons with live words-per-minute and accuracy scoring</li>
       <li>On-screen keyboard with the next required key lit</li>
-      <li>Progress trends and personal bests, stored on your device</li>
+      <li>Results saved on your device, fully offline</li>
       <li>Light and dark themes, English and Nepali interface</li>
       <li>Works entirely offline, with no account and no network calls</li>
     </ul>
@@ -211,7 +211,7 @@ The screenshot on the site is **2559×1522**, and Flathub's [quality guidelines]
 - **Take it windowed, not maximized.** `tauri.conf.json` launches the window maximized, which removes the shadow and rounded corners — and Flathub explicitly says not to maximize, and that screenshots must include the native decoration. Unmaximize before capturing.
 - **Capture on Linux.** Do not reuse a shot taken on another platform, and do not crop, annotate or add promotional graphics.
 
-So the screenshot listed above is the right _content_ but the wrong _artifact_. Re-take it at roughly 1000×700 on Linux with the window decoration visible, export as PNG, and host it somewhere stable. Aim for three: the practice screen, the lessons list, and the progress screen.
+So the screenshot listed above is the right _content_ but the wrong _artifact_. Re-take it at roughly 1000×700 on Linux with the window decoration visible, export as PNG, and host it somewhere stable. Aim for three: the practice screen, the settings screen, and the game screen.
 
 Validate before going further:
 
@@ -351,8 +351,8 @@ Then open a pull request against the **`new-pr`** branch, not `main`. Flathub ma
 
 Expect to be asked for:
 
-- Better screenshots. The current one is 2559×1522 and Flathub caps window shots at 2000×1400, so it needs re-taking smaller, windowed, on Linux. Three is a good number: practice screen, lessons list, progress screen.
-- Confirmation that the license is MIT and the source is public. Both are true.
+- Better screenshots. The current one is 2559×1522 and Flathub caps window shots at 2000×1400, so it needs re-taking smaller, windowed, on Linux. Three is a good number: practice screen, settings screen, game screen.
+- Confirmation that the license is GPL-3.0-only and the source is public. Both are true.
 - Possibly a move to Route B. See §"Two routes" above.
 
 On approval you get write access to `flathub/com.abhishek.typeshala` and maintain it yourself — updating it means a new manifest with the new `version`, `date`, deb URL and `sha256`.

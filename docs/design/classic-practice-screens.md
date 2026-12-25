@@ -1,6 +1,6 @@
 # Classic practice screens visual guide
 
-Companion to the architecture plan and to spec `0012`. This file holds visual truth for recreating the classic practice screens. The build contract lives in `docs/specs/0012-classic-practice-screens/index.md`. Read both when you build.
+Companion to spec `0012` (the pre-build architecture plan is historical — see its banner). This file holds visual truth for recreating the classic practice screens. The build contract lives in `docs/specs/0012-classic-practice-screens/index.md`. Read both when you build. Updated for single-line prompt paging (spec `0014`), the third Romanized layout button (spec `0022`), and the compact Android chrome (v1.0.4).
 
 ## Design rule: recreate the layout, never trace the art
 
@@ -12,22 +12,22 @@ Every screen in this set uses one shared shell, top to bottom.
 
 1. Title bar: app icon plus `Typshala` title plus standard min, maximize, and close controls. Flat light gray blue bar.
 2. Menu bar: text menus `Perform`, `Lessons`, `Options` left aligned, `Help` right aligned.
-3. Category toolbar: row of 6 icon over label buttons: `Home`, `Top`, `Bottom`, `All`, `Game`, `Free`. Each is a vertical stack (icon above, label below) with a classic raised bevel. Exactly one is pressed at a time. This is screen navigation, not a filter. Each button opens its own screen.
+3. Category toolbar: row of 6 icon over label buttons: `Home`, `Top`, `Bottom`, `All`, `Game`, `Free`. Each is a vertical stack (icon above, label below) with a classic raised bevel. Exactly one is pressed at a time. This is screen navigation, not a filter. Each button opens its own screen. On Android the `Game` button is hidden (the game needs a physical keyboard) and the whole toolbar compacts into a single row with safe-area insets.
 4. Level and language panel (same row, right of toolbar):
    - 3 stacked options: `Level 1` (smiley icon, green), `Level 2` (yellow circle), `Level 3` (red circle). Difficulty within the active screen. Level 1 is easier, Level 2 is harder, Level 3 is more harder. Same drill format, tougher content.
-   - 2 flag buttons: Nepal flag, UK flag. Global language and layout switch. You stay on the same screen and level, only the prompt source and keyboard glyphs change.
+   - 3 layout buttons: Nepal flag (Nepali Traditional), `अ` (Nepali Romanized), UK flag (English). Global language and layout switch. You stay on the same screen and level, only the prompt source and keyboard glyphs change.
    - Name field (shows a name such as `tashi`, session only) and a readout `Avg.speed : 12 w/m` that updates live as you type.
 5. Main content area: large white space above the prompt. Keep the generous empty space from the original. No mascot art in v1, only spacing.
-6. Prompt display: two lines, left aligned, large Devanagari text:
-   - Line 1 target text in blue: the full drill pattern (for example a repeated two syllable pattern).
-   - Line 2 typed so far in black: mirrors line 1 up to the cursor, with a visible caret.
+6. Prompt display: single-line paging (spec `0014`), left aligned, large Devanagari text:
+   - One page of whole groups at a time (8 groups per page). Target slice in blue on one line; the rest of the drill pattern is hidden until you type to the page edge, then the prompt slides to the next page (still for reduced motion). No counter row.
+   - Typed slice in black below the target: mirrors the page slice up to the cursor, with a visible caret.
    - Repetition drill format in drill screens, not free sentences.
 7. Virtual keyboard: large graphic spanning the lower half of the window:
    - Full physical layout with QWERTY row structure plus number row plus Tab, Caps Lock, Shift (both), Ctrl (both), Alt (both), Backspace, Enter, Space.
    - Beveled keycap rendering (light gray keys, dark borders, slight raised look).
    - Character keys: light gray or white keycap, glyph printed in blue. Most keys show two glyphs (smaller mark near top left plus larger primary glyph) for unshifted versus shifted output on the same physical key. Exact per key mapping must be verified against `src/domain/preeti.ts` (the `PREETI_MAP` table), never by reading glyphs off the screenshot. Devanagari conjuncts are easy to misread from a low resolution image.
    - Modifier keys (Tab, Caps Lock, Shift, Ctrl, Alt, Backspace, Enter): plain olive or khaki keycap, no glyph. They sit at row edges because that is where they live on a physical board, not as a deliberate zone highlight.
-   - Next key highlight: exactly one key at a time is solid red. It tracks the cursor in the two line prompt and can land on any key (character key or space). Confirmed by two reference images: one shows red on the `म` character key matching the next letter due, the other shows red on the space bar.
+   - Next key highlight: exactly one key at a time is solid red (plus the opposite-hand Shift when a key needs Shift held). It tracks the cursor in the paged prompt and can land on any key (character key or space). Confirmed by two reference images: one shows red on the `म` character key matching the next letter due, the other shows red on the space bar.
    - English mode: identical geometry and color logic, glyphs are QWERTY letters instead of Devanagari.
 
 Colors observed (approximate, verify against source images when you implement):
@@ -43,13 +43,13 @@ Colors observed (approximate, verify against source images when you implement):
 
 ## Screen set (confirmed)
 
-Each category is its own screen. Each screen offers all three levels and both languages.
+Each category is its own screen. Each screen offers all three levels and all three layouts (English, Nepali Romanized, Nepali Traditional).
 
 1. Home screen: home row keys only. Same drill mechanic as other drill screens, only the character set differs.
 2. Top screen: top row keys only. Same shell, same prompt format, same keyboard.
 3. Bottom screen: bottom row keys only. Same shell, same prompt format, same keyboard.
 4. All screen: full keyboard. Mixed rows. Same shell, same prompt format, same keyboard.
-5. Game screen: the Ramayana typing game from spec `0010`, surfaced through the Game toolbar button inside this shell (falling words you type before they land, with score, lives, and level). Lesson store stays untouched.
+5. Game screen: the Ramayana typing game from spec `0010`, surfaced through the Game toolbar button inside this shell (falling words you type before they land, with score, lives, and level). The button is hidden on Android. Lesson store stays untouched.
 6. Free screen: unstructured typing with no target prompt. Same keyboard and live speed plus accuracy, no target line to match, no save to lesson progress in v1.
 
 Difficulty rule (chosen by the engineer, enforced in domain code):
@@ -58,26 +58,23 @@ Difficulty rule (chosen by the engineer, enforced in domain code):
 - Level 2 forbids an immediate repeat of the same unit. No prompt unit equals its direct neighbor.
 - Level 3 keeps the Level 2 rule and uses longer mixed prompts (more units, wider character range).
 
-Language behavior: language is not screen dependent. Switching flags preserves the active screen, level, and cursor shape and swaps the lesson source plus keyboard labels.
+Language behavior: language is not screen dependent. Switching the layout buttons preserves the active screen, level, and cursor shape and swaps the lesson source plus keyboard labels.
 
 ## Controls and behavior
 
-- Category toolbar buttons navigate between the six screens. Drill screens (Home, Top, Bottom, All) share the drill mechanic and differ only in character set. Game and Free are genuinely different modes.* Level selector changes difficulty within the active screen, same format, tougher content per the rule above.
-- Flag buttons switch active language and layout (Nepali Traditional versus English, plus Romanized where offered). Screen and level are preserved.
-- Speed readout updates live as you type (visible as `Avg.speed`).
-- Keyboard highlight updates key by key in live time: the red next key marker tracks the cursor in the two line prompt.
+- Category toolbar buttons navigate between the six screens (five on Android, where Game is hidden). Drill screens (Home, Top, Bottom, All) share the drill mechanic and differ only in character set. Game and Free are genuinely different modes. Level selector changes difficulty within the active screen, same format, tougher content per the rule above.
+- Layout buttons switch layout (Nepali Traditional, Nepali Romanized, English). Screen and level are preserved.
+- Speed readout updates live as you type (visible as `Avg.speed`); on desktop a typing status bar carries the same live figures.
+- Keyboard highlight updates key by key in live time: the red next key marker tracks the cursor in the paged prompt, and keys still to press in a multi-key sequence carry numbered badges.
 
-## Component mapping
+## Component mapping (as shipped)
 
-- Category toolbar: new `components/CategoryToolbar.tsx`
-- Level selector: new `components/LevelSelector.tsx` (success, warning, danger tokens)
-- Language toggle: `components/LayoutSwitcher.tsx`
-- Two line prompt: extends `components/PromptDisplay.tsx` (target and typed split) or new `components/ClassicPrompt.tsx` if the single line display must stay untouched
-- Virtual keyboard with modifier tint plus next key highlight: extends `features/typing/VirtualKeyboard.tsx`, driven by `domain/classicLayout.ts` plus existing session hints. The original has no per finger color coding, only character versus modifier plus one red next key. Finger guidance stays as a text hint behind the existing setting, not as a second color layer.
-- Menu bar: new `components/MenuBar.tsx` (in window bar for parity across systems)
-- Name plus speed readout: session state, rendered in the toolbar panel. Name is session only in v1, not persisted.
+- Whole shell — category toolbar, level selector, layout buttons, menu, name plus speed readout, Android compaction: `components/ClassicShell.tsx`
+- Paged single-line prompt: `components/ClassicPrompt.tsx` (paging in `domain/promptPaging.ts`, spec `0014`)
+- Virtual keyboard with modifier tint, next-key highlight, and numbered sequence badges: `components/ClassicKeyboard.tsx`, driven by `domain/classicLayout.ts` plus the active session hint. The original has no per-finger color coding, only character versus modifier plus one red next key. Finger guidance stays as a text hint behind the existing setting, not as a second color layer.
+- Screen wiring (drills, Free mode, status bar): `features/classic/ClassicScreen.tsx`
 - Game content: reuses `features/game/GameView.tsx` from spec `0010` inside this shell.
-- Free content: new lightweight `features/typing/FreeTypingView.tsx` (no prompt, live stats, same keyboard).
+- Name plus speed readout: session state, rendered in the toolbar panel. Name is session only, not persisted.
 
 ## Source images
 
