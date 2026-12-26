@@ -124,10 +124,13 @@ export function useUiSettings(): UiSettingsApi {
     apply(settings.theme === "dark");
   }, [settings.theme]);
 
-  const patch = useCallback((p: Partial<Settings>) => {
+  const patch = useCallback((p: Partial<Settings>, silent = false) => {
     setSettings((prev) => ({ ...prev, ...p }));
     saveSettings(p).catch(() => {
-      setNotice("settings.saveFailed");
+      // Silent patches (the cosmetic splash flag) never surface a notice:
+      // outside the Tauri shell every save fails, and the splash would
+      // otherwise announce it on every browser load.
+      if (!silent) setNotice("settings.saveFailed");
     });
   }, []);
 
@@ -135,7 +138,7 @@ export function useUiSettings(): UiSettingsApi {
   const promptSize = toPromptSize(settings.promptSize);
 
   const markSplashSeen = useCallback(() => {
-    patch({ splashSeen: true });
+    patch({ splashSeen: true }, true);
   }, [patch]);
 
   const getUpdates = useCallback(() => {
