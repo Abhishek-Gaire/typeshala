@@ -41,6 +41,8 @@ export interface UiSettingsApi {
   sound: boolean;
   promptSize: PromptSize;
   promptPx: number;
+  /** True once the first-launch splash has been shown (issue #7). */
+  splashSeen: boolean;
   loaded: boolean;
   notice: string | null;
   /** Running app version, or null unless the read succeeded. */
@@ -52,6 +54,8 @@ export interface UiSettingsApi {
   setLayout: (layout: LayoutId) => void;
   setSound: (sound: boolean) => void;
   setPromptSize: (size: PromptSize) => void;
+  /** Persist that the first-launch splash has been shown. */
+  markSplashSeen: () => void;
   /** Open the download page. Surfaces a notice if the browser will not open. */
   getUpdates: () => void;
   clearNotice: () => void;
@@ -130,6 +134,10 @@ export function useUiSettings(): UiSettingsApi {
   const locale = settings.uiLanguage;
   const promptSize = toPromptSize(settings.promptSize);
 
+  const markSplashSeen = useCallback(() => {
+    patch({ splashSeen: true });
+  }, [patch]);
+
   const getUpdates = useCallback(() => {
     openDownloadPage().catch(() => {
       setNotice("settings.openFailed");
@@ -143,6 +151,7 @@ export function useUiSettings(): UiSettingsApi {
     sound: settings.sound,
     promptSize,
     promptPx: settings.promptSize,
+    splashSeen: settings.splashSeen,
     loaded,
     notice,
     version,
@@ -163,6 +172,7 @@ export function useUiSettings(): UiSettingsApi {
     setPromptSize: (size) => {
       patch({ promptSize: toPx(size) });
     },
+    markSplashSeen,
     getUpdates,
     clearNotice: () => {
       setNotice(null);

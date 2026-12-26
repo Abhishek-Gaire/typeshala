@@ -68,6 +68,12 @@ describe("mergeSettings", () => {
     expect(next.promptSize).toBe(defaultSettings().promptSize);
     expect(next.layout).toBe("qwerty");
   });
+
+  it("marks the splash seen only when patched (issue #7)", () => {
+    expect(defaultSettings().splashSeen).toBe(false);
+    expect(mergeSettings(defaultSettings(), {}).splashSeen).toBe(false);
+    expect(mergeSettings(defaultSettings(), { splashSeen: true }).splashSeen).toBe(true);
+  });
 });
 
 describe("deriveBests", () => {

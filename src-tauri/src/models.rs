@@ -134,6 +134,10 @@ pub struct Settings {
     pub ui_language: UiLanguage,
     #[serde(rename = "fingerGuidance")]
     pub finger_guidance: bool,
+    /// True once the first-launch splash has been shown (issue #7).
+    /// Defaulted so settings saved before this field existed still parse.
+    #[serde(rename = "splashSeen", default)]
+    pub splash_seen: bool,
 }
 
 /// Partial settings input for `save_settings`. Every field optional.
@@ -154,6 +158,9 @@ pub struct SettingsPatch {
     #[serde(rename = "fingerGuidance")]
     #[serde(default)]
     pub finger_guidance: Option<bool>,
+    #[serde(rename = "splashSeen")]
+    #[serde(default)]
+    pub splash_seen: Option<bool>,
 }
 
 /// Derived best score for one lesson, computed at read time.
@@ -183,6 +190,7 @@ pub fn default_settings() -> Settings {
         prompt_size: 28,
         ui_language: UiLanguage::En,
         finger_guidance: true,
+        splash_seen: false,
     }
 }
 
@@ -210,6 +218,9 @@ pub fn merge_settings(current: &Settings, patch: &SettingsPatch) -> Settings {
     }
     if let Some(finger_guidance) = patch.finger_guidance {
         next.finger_guidance = finger_guidance;
+    }
+    if let Some(splash_seen) = patch.splash_seen {
+        next.splash_seen = splash_seen;
     }
     next
 }
@@ -343,6 +354,22 @@ mod tests {
         assert_eq!(next.theme, Theme::Dark);
         assert_eq!(next.prompt_size, current.prompt_size);
         assert_eq!(next.layout, current.layout);
+    }
+
+    #[test]
+    fn settings_without_splash_seen_still_parse() {
+        // Settings saved before splashSeen existed must not be lost.
+        let old = r#"{"schemaVersion":1,"layout":"qwerty","theme":"system","sound":true,"promptSize":28,"uiLanguage":"en","fingerGuidance":true}"#;
+        let parsed: Settings = serde_json::from_str(old).expect("old settings parse");
+        assert!(!parsed.splash_seen);
+        let patched = merge_settings(
+            &parsed,
+            &SettingsPatch {
+                splash_seen: Some(true),
+                ..Default::default()
+            },
+        );
+        assert!(patched.splash_seen);
     }
 
     #[test]

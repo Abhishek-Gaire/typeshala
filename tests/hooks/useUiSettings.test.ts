@@ -47,6 +47,20 @@ describe("useUiSettings layout", () => {
     expect(mockSave).toHaveBeenCalledWith({ layout: "romanized" });
   });
 
+  it("exposes splashSeen and persists marking it seen (issue #7)", async () => {
+    mockGet.mockResolvedValueOnce(defaultSettings());
+    const { result } = renderHook(() => useUiSettings());
+    await waitFor(() => {
+      expect(result.current.loaded).toBe(true);
+    });
+    expect(result.current.splashSeen).toBe(false);
+    act(() => {
+      result.current.markSplashSeen();
+    });
+    expect(result.current.splashSeen).toBe(true);
+    expect(mockSave).toHaveBeenCalledWith({ splashSeen: true });
+  });
+
   it("falls back with a notice when settings cannot load (covers AC-6)", async () => {
     mockGet.mockRejectedValueOnce(new Error("missing store"));
     const { result } = renderHook(() => useUiSettings());

@@ -53,6 +53,8 @@ export interface Settings {
   promptSize: number;
   uiLanguage: UiLanguage;
   fingerGuidance: boolean;
+  /** True once the first-launch splash has been shown (issue #7). */
+  splashSeen: boolean;
 }
 
 /** Partial settings input for `save_settings`. Every field optional. */
@@ -93,6 +95,7 @@ export function defaultSettings(): Settings {
     promptSize: 28,
     uiLanguage: "en",
     fingerGuidance: true,
+    splashSeen: false,
   };
 }
 
@@ -111,6 +114,7 @@ export function mergeSettings(current: Settings, patch: SettingsPatch): Settings
   }
   if (patch.uiLanguage !== undefined) next.uiLanguage = patch.uiLanguage;
   if (patch.fingerGuidance !== undefined) next.fingerGuidance = patch.fingerGuidance;
+  if (patch.splashSeen !== undefined) next.splashSeen = patch.splashSeen;
   return next;
 }
 
