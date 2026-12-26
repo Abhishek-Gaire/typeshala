@@ -65,6 +65,85 @@ describe("ClassicScreen tap input", () => {
     expect(screen.getByText("मम")).toBeDefined();
   });
 
+  it("drills free-typed Traditional text, never saves it, and returns to the text (issue #11)", () => {
+    const done: unknown[] = [];
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="traditional"
+        text={text}
+        onDone={(attempt) => done.push(attempt)}
+        onStats={() => {}}
+      />,
+    );
+    let box = screen.getByRole("textbox");
+    box.focus();
+    fireEvent.keyDown(box, { key: "d", code: "KeyD" });
+    fireEvent.keyDown(box, { key: "k", code: "KeyK" });
+    expect(screen.getByText("मप")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "free.drill" }));
+    box = screen.getByRole("textbox");
+    fireEvent.keyDown(box, { key: "d", code: "KeyD" });
+    expect(screen.getByLabelText("typed").textContent).toContain("म");
+    fireEvent.keyDown(box, { key: "k", code: "KeyK" });
+    // Completion resets for a replay and saves nothing.
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
+    expect(done).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "free.typing" }));
+    expect(screen.getByText("मप")).toBeDefined();
+  });
+
+  it("drills free-typed Romanized text (issue #11)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="romanized"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    let box = screen.getByRole("textbox");
+    box.focus();
+    expect(screen.queryByRole("button", { name: "free.drill" })).toBeNull();
+    for (const key of "mama") {
+      fireEvent.keyDown(box, { key, code: `Key${key.toUpperCase()}` });
+    }
+    fireEvent.click(screen.getByRole("button", { name: "free.drill" }));
+    box = screen.getByRole("textbox");
+    fireEvent.keyDown(box, { key: "m", code: "KeyM" });
+    fireEvent.keyDown(box, { key: "a", code: "KeyA" });
+    expect(screen.getByLabelText("typed").textContent).toContain("म");
+    fireEvent.keyDown(box, { key: "m", code: "KeyM" });
+    fireEvent.keyDown(box, { key: "a", code: "KeyA" });
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
+  });
+
+  it("drills free-typed English text (issue #11)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="qwerty"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    let box = screen.getByRole("textbox");
+    box.focus();
+    fireEvent.keyDown(box, { key: "h", code: "KeyH" });
+    fireEvent.keyDown(box, { key: "i", code: "KeyI" });
+    fireEvent.click(screen.getByRole("button", { name: "free.drill" }));
+    box = screen.getByRole("textbox");
+    fireEvent.keyDown(box, { key: "h", code: "KeyH" });
+    expect(screen.getByLabelText("typed").textContent).toContain("h");
+    fireEvent.keyDown(box, { key: "i", code: "KeyI" });
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
+  });
+
   it("advances the drill on the expected tap and holds on a wrong tap", () => {
     render(
       <ClassicScreen

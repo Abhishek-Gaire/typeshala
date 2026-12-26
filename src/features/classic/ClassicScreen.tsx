@@ -41,14 +41,21 @@ function FreeView({
   layout,
   text,
   onStats,
+  raw,
+  onRawChange,
+  onDrill,
 }: {
   layout: LayoutId;
   text: (key: StringKey) => string;
   onStats: (wpm: number) => void;
+  /** Raw physical keys, lifted so drilling can return to the same text. */
+  raw: string;
+  onRawChange: (next: string) => void;
+  /** Switch to drilling the converted text as a prompt (issue #11). */
+  onDrill: (convertedText: string) => void;
 }) {
-  // Raw physical keys; display text is the layout conversion (issue #9),
+  // Display text is the layout conversion of the raw keys (issue #9),
   // so Nepali layouts show Devanagari instead of the Latin key letters.
-  const [raw, setRaw] = useState("");
   const typed = useMemo(() => convertFreeText(raw, layout), [raw, layout]);
   const [press, setPress] = useState<KeyPress | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -87,7 +94,7 @@ function FreeView({
     if (e.key === "Backspace") {
       e.preventDefault();
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
-      setRaw((prev) => prev.slice(0, -1));
+      onRawChange(raw.slice(0, -1));
     } else if (e.key.length === 1) {
       e.preventDefault();
       if (startRef.current === null) startRef.current = Date.now();
@@ -96,7 +103,7 @@ function FreeView({
         correct: true,
         n: (p?.n ?? 0) + 1,
       }));
-      setRaw((prev) => prev + e.key);
+      onRawChange(raw + e.key);
     }
   }
 
@@ -106,12 +113,12 @@ function FreeView({
   function onTapKey(key: ClassicKey) {
     if (key.code === "Backspace") {
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
-      setRaw((prev) => prev.slice(0, -1));
+      onRawChange(raw.slice(0, -1));
     } else if (key.kind === "char" || key.kind === "space") {
       if (startRef.current === null) startRef.current = Date.now();
       setPress((p) => ({ code: key.code, correct: true, n: (p?.n ?? 0) + 1 }));
       const char = key.kind === "space" ? " " : key.base;
-      setRaw((prev) => prev + char);
+      onRawChange(raw + char);
     }
     boxRef.current?.focus();
   }
@@ -133,12 +140,22 @@ function FreeView({
         {text("typing.wpm")}: {wpm}
       </p>
       <ClassicKeyboard layout={layout} next={last} press={press} onTapKey={onTapKey} />
-      <div className="mt-4">
+      <div className="mt-4 flex gap-2">
+        {typed.trim() !== "" && (
+          <Button
+            compact={android}
+            onClick={() => {
+              onDrill(typed);
+            }}
+          >
+            {text("free.drill")}
+          </Button>
+        )}
         <Button
           compact={android}
           variant="quiet"
           onClick={() => {
-            setRaw("");
+            onRawChange("");
             setElapsedMs(0);
             startRef.current = null;
             if (timerRef.current) clearInterval(timerRef.current);
@@ -184,15 +201,22 @@ export function ClassicScreen({
   onDone: (attempt: NewAttempt, lesson: Lesson) => void;
   onStats: (wpm: number) => void;
 }) {
+  // Free typing raw keys (lifted from FreeView so drilling can return to
+  // the same text) and the snapshot being drilled, if any (issue #11).
+  const [freeRaw, setFreeRaw] = useState("");
+  const [drillPrompt, setDrillPrompt] = useState<string | null>(null);
+
   const lesson: Lesson = useMemo(() => {
     if (screen === "free") {
-      return { id: "free", layout, title: "free", prompt: " ", order: 0 };
+      return drillPrompt !== null && drillPrompt !== ""
+        ? { id: "free-drill", layout, title: "free-drill", prompt: drillPrompt, order: 0 }
+        : { id: "free", layout, title: "free", prompt: " ", order: 0 };
     }
     const pool = ALL_CLASSIC_DRILLS.filter((l) => l.layout === layout);
     const hits = lessonsForClassic(pool, screen, level);
     const hit = hits.length > 0 ? hits[0] : undefined;
     return hit ?? { id: "empty", layout, title: "empty", prompt: "", order: 0 };
-  }, [screen, level, layout]);
+  }, [screen, level, layout, drillPrompt]);
 
   const english = useTypingSession(lesson.layout === "qwerty" ? lesson.prompt : "", true);
   const traditional = useTraditionalSession(
@@ -239,18 +263,21 @@ export function ClassicScreen({
   useEffect(() => {
     if (session.done && !saved.current && lesson.prompt !== "") {
       saved.current = true;
-      const pending = session.buildAttempt(
-        lesson.id,
-        new Date(startMs.current).toISOString(),
-        Date.now() - startMs.current,
-      );
-      onDone(pending, lesson);
+      // Free runs (typing or drilling your own text) are never saved.
+      if (screen !== "free") {
+        const pending = session.buildAttempt(
+          lesson.id,
+          new Date(startMs.current).toISOString(),
+          Date.now() - startMs.current,
+        );
+        onDone(pending, lesson);
+      }
       session.reset();
       startMs.current = Date.now();
       saved.current = false;
       boxRef.current?.focus();
     }
-  }, [session.done, lesson, session, onDone]);
+  }, [session.done, lesson, session, onDone, screen]);
 
   const boxRef = useRef<HTMLDivElement>(null);
   const [press, setPress] = useState<KeyPress | null>(null);
@@ -343,8 +370,29 @@ export function ClassicScreen({
     boxRef.current?.focus();
   }
 
-  if (screen === "free") {
-    return <FreeView layout={layout} text={text} onStats={onStats} />;
+  /** Drill a snapshot of the free-typed text through the drill sessions. */
+  function startDrilling(convertedText: string) {
+    setDrillPrompt(convertedText.trim());
+    handleRestart();
+  }
+
+  /** Back to free typing, keeping the typed text for editing. */
+  function stopDrilling() {
+    setDrillPrompt(null);
+    handleRestart();
+  }
+
+  if (screen === "free" && drillPrompt === null) {
+    return (
+      <FreeView
+        layout={layout}
+        text={text}
+        onStats={onStats}
+        raw={freeRaw}
+        onRawChange={setFreeRaw}
+        onDrill={startDrilling}
+      />
+    );
   }
 
   if (lesson.prompt === "") return <p role="alert">{text("state.empty")}</p>;
@@ -369,7 +417,12 @@ export function ClassicScreen({
             : "mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-6"
         }
       >
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          {screen === "free" && (
+            <Button compact={android} variant="quiet" onClick={stopDrilling}>
+              {text("free.typing")}
+            </Button>
+          )}
           <Button compact={android} onClick={handleRestart} aria-label={text("typing.restart")}>
             {text("typing.restart")}
           </Button>
