@@ -25,6 +25,46 @@ describe("ClassicScreen tap input", () => {
     expect(screen.getByText("h")).toBeDefined();
   });
 
+  it("shows Devanagari in free typing on the Traditional layout (issue #9)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="traditional"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    fireEvent.keyDown(box, { key: "d", code: "KeyD" });
+    fireEvent.keyDown(box, { key: "k", code: "KeyK" });
+    expect(screen.getByText("मप")).toBeDefined();
+    fireEvent.keyDown(box, { key: "Backspace", code: "Backspace" });
+    expect(box.textContent).not.toContain("मप");
+    expect(screen.getByText("म", { selector: "p" })).toBeDefined();
+  });
+
+  it("shows Devanagari in free typing on the Romanized layout (issue #9)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="romanized"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    for (const key of "mama") {
+      fireEvent.keyDown(box, { key, code: `Key${key.toUpperCase()}` });
+    }
+    expect(screen.getByText("मम")).toBeDefined();
+  });
+
   it("advances the drill on the expected tap and holds on a wrong tap", () => {
     render(
       <ClassicScreen
