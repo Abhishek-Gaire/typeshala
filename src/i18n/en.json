@@ -87,5 +87,7 @@
   "about.version": "Version",
   "about.versionUnavailable": "Unknown",
   "free.hint": "Type freely. Nothing is saved.",
+  "free.drill": "Drill your typed text",
+  "free.typing": "Type your own text",
   "nav.classic": "Classic"
 }
