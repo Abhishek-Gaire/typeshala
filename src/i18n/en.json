@@ -87,6 +87,9 @@
   "about.version": "Version",
   "about.versionUnavailable": "Unknown",
   "free.hint": "Type freely. Nothing is saved.",
+  "splash.name": "Typeshala",
+  "splash.nameNe": "टाइपशाला",
+  "splash.tagline": "Nepali and English typing tutor",
   "free.drill": "Drill your typed text",
   "free.typing": "Type your own text",
   "nav.classic": "Classic"

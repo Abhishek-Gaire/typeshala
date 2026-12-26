@@ -3,9 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import { LayoutShell } from "./components/LayoutShell";
 import { StateView } from "./components/StateView";
 import { useUiSettings } from "./hooks/useUiSettings";
+import { useSplash } from "./hooks/useSplash";
 import { SettingsView } from "./features/settings/SettingsView";
 import { GameView } from "./features/game/GameView";
 import { ClassicShell } from "./components/ClassicShell";
+import { SplashScreen } from "./components/SplashScreen";
 import { ClassicScreen } from "./features/classic/ClassicScreen";
 import type { ClassicScreenId } from "./domain/classicLayout";
 import { isStringKey } from "./i18n/keys";
@@ -47,6 +49,10 @@ export default function App() {
     void loadGame();
   }, [classicScreen, loadGame, reloadKey]);
 
+  // First-launch splash (issue #7): animated once on every platform;
+  // any key or pointer input skips it without reaching the screen below.
+  const splash = useSplash(ui.loaded && !ui.splashSeen, ui.markSplashSeen);
+
   async function handleDone(attempt: NewAttempt) {
     try {
       await saveResult(attempt);
@@ -65,6 +71,14 @@ export default function App() {
 
   return (
     <LayoutShell fluid={view.name === "settings"}>
+      {splash.show && (
+        <SplashScreen
+          text={ui.text}
+          version={ui.version}
+          versionState={ui.versionState}
+          leaving={splash.leaving}
+        />
+      )}
       {ui.notice && (
         <p role="status" className="px-4 pt-2 text-sm">
           {isStringKey(ui.notice) ? ui.text(ui.notice) : ui.notice}
