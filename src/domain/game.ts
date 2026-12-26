@@ -5,6 +5,8 @@
  */
 
 import type { LayoutId } from "../domain/datastore";
+import { advancePreeti, exactCommitPreeti } from "./preeti";
+import { advanceRoman, exactCommit } from "./romanize";
 
 export type GamePhase = "idle" | "active" | "paused" | "done";
 
@@ -65,8 +67,6 @@ export function cleanWords(prompts: string[]): string[] {
 function speedFor(level: number): number {
   return START_SPEED_PX_S * (1 + SPEED_GAIN_PER_LEVEL * (level - 1));
 }
-
-import { advanceRoman } from "./romanize";
 
 /** Random source for spawns. Inject a stub in tests for deterministic runs. */
 export type Rng = () => number;
@@ -149,21 +149,43 @@ export function tickGame(
 }
 
 /**
+ * Convert a raw key buffer to Devanagari by replaying it through a layout
+ * converter, carrying its pending sequence between keys. A pending final
+ * unit that is already exact flushes, so e.g. Preeti "dd" matches "मम".
+ */
+function convertRawBuffer(
+  raw: string,
+  advance: (pending: string, key: string) => { commits: string[]; buffer: string },
+  flushExact: (pending: string) => string | null,
+): string {
+  let pending = "";
+  let out = "";
+  for (const ch of raw) {
+    const step = advance(pending, ch);
+    out += step.commits.join("");
+    pending = step.buffer;
+  }
+  return pending === "" ? out : out + (flushExact(pending) ?? "");
+}
+
+/**
  * Match a keystroke against shown words.
  * Buffer grows per key, backspace edits it, full match clears the word.
  * qwerty match is case insensitive, Devanagari match is exact.
+ * Nepali layouts convert keys to Devanagari for matching: Preeti keys in
+ * Traditional, roman sequences in Romanized.
  */
 export function typeGame(state: GameState, key: string, layout?: LayoutId): GameState {
   if (state.phase !== "active") return state;
   let buffer = key === "Backspace" ? state.buffer.slice(0, -1) : state.buffer + key;
   if (buffer.length > 24) buffer = buffer.slice(-24);
 
-  // When in romanized layout, convert the key+buffer to Devanagari for matching.
   let matchText = buffer;
-  if (layout === "romanized" && buffer !== "") {
-    const result = advanceRoman(state.buffer, key);
-    // Use committed Devanagari units for the match; fall back to raw buffer.
-    matchText = result.commits.join("") || buffer;
+  const effectiveLayout = layout ?? state.layout;
+  if (buffer !== "" && effectiveLayout === "traditional") {
+    matchText = convertRawBuffer(buffer, advancePreeti, exactCommitPreeti);
+  } else if (buffer !== "" && effectiveLayout === "romanized") {
+    matchText = convertRawBuffer(buffer, advanceRoman, exactCommit);
   }
 
   const norm = (s: string) => (/[\u0900-\u097F]/.test(s) ? s : s.toLowerCase());

@@ -64,6 +64,26 @@ describe("typeGame", () => {
     expect(s.cleared).toBe(1);
   });
 
+  it("clears a Traditional word from Preeti keys (issue #8)", () => {
+    let s = startGame(["मम"], Math.random, "traditional");
+    s = { ...s, words: [{ id: "w1", text: "मम", lane: 0.5, y: 10, speed: 40 }] };
+    s = typeGame(s, "d", "traditional");
+    expect(s.cleared).toBe(0);
+    expect(s.buffer).toBe("d");
+    s = typeGame(s, "d", "traditional");
+    expect(s.cleared).toBe(1);
+    expect(s.words).toHaveLength(0);
+    expect(s.buffer).toBe("");
+  });
+
+  it("clears a Romanized word from roman keys", () => {
+    let s = startGame(["मम"], Math.random, "romanized");
+    s = { ...s, words: [{ id: "w1", text: "मम", lane: 0.5, y: 10, speed: 40 }] };
+    for (const ch of "mama") s = typeGame(s, ch, "romanized");
+    expect(s.cleared).toBe(1);
+    expect(s.words).toHaveLength(0);
+  });
+
   it("keeps partial buffer on no match and edits it with backspace (covers AC-1)", () => {
     let s = startGame(["asdf"]);
     s = { ...s, words: [{ id: "w1", text: "asdf", lane: 0.5, y: 10, speed: 40 }] };
