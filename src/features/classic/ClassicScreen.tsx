@@ -18,6 +18,7 @@ import {
   pageStartCursors,
   tokensForPrompt,
 } from "../../domain/promptPaging";
+import { convertFreeText } from "../../domain/freeText";
 import { splitUnits } from "../../domain/preeti";
 import { calcWpm } from "../../domain/scoring";
 import { ClassicPrompt } from "../../components/ClassicPrompt";
@@ -45,7 +46,10 @@ function FreeView({
   text: (key: StringKey) => string;
   onStats: (wpm: number) => void;
 }) {
-  const [typed, setTyped] = useState("");
+  // Raw physical keys; display text is the layout conversion (issue #9),
+  // so Nepali layouts show Devanagari instead of the Latin key letters.
+  const [raw, setRaw] = useState("");
+  const typed = useMemo(() => convertFreeText(raw, layout), [raw, layout]);
   const [press, setPress] = useState<KeyPress | null>(null);
   const [elapsedMs, setElapsedMs] = useState(0);
   const startRef = useRef<number | null>(null);
@@ -83,7 +87,7 @@ function FreeView({
     if (e.key === "Backspace") {
       e.preventDefault();
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
-      setTyped((prev) => prev.slice(0, -1));
+      setRaw((prev) => prev.slice(0, -1));
     } else if (e.key.length === 1) {
       e.preventDefault();
       if (startRef.current === null) startRef.current = Date.now();
@@ -92,7 +96,7 @@ function FreeView({
         correct: true,
         n: (p?.n ?? 0) + 1,
       }));
-      setTyped((prev) => prev + e.key);
+      setRaw((prev) => prev + e.key);
     }
   }
 
@@ -102,12 +106,12 @@ function FreeView({
   function onTapKey(key: ClassicKey) {
     if (key.code === "Backspace") {
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
-      setTyped((prev) => prev.slice(0, -1));
+      setRaw((prev) => prev.slice(0, -1));
     } else if (key.kind === "char" || key.kind === "space") {
       if (startRef.current === null) startRef.current = Date.now();
       setPress((p) => ({ code: key.code, correct: true, n: (p?.n ?? 0) + 1 }));
       const char = key.kind === "space" ? " " : key.base;
-      setTyped((prev) => prev + char);
+      setRaw((prev) => prev + char);
     }
     boxRef.current?.focus();
   }
@@ -134,7 +138,7 @@ function FreeView({
           compact={android}
           variant="quiet"
           onClick={() => {
-            setTyped("");
+            setRaw("");
             setElapsedMs(0);
             startRef.current = null;
             if (timerRef.current) clearInterval(timerRef.current);
