@@ -120,22 +120,50 @@ pub enum UiLanguage {
     Ne,
 }
 
-/// Learner settings. Stored under the `settings` key.
+fn default_schema_version() -> u32 {
+    SCHEMA_VERSION
+}
+
+fn default_layout() -> LayoutId {
+    LayoutId::Qwerty
+}
+
+fn default_theme() -> Theme {
+    Theme::System
+}
+
+fn default_true() -> bool {
+    true
+}
+
+fn default_prompt_size() -> u32 {
+    28
+}
+
+fn default_ui_language() -> UiLanguage {
+    UiLanguage::En
+}
+
+/// Learner settings. Stored under the `settings` key. Every field
+/// defaults independently so settings saved by older builds missing a
+/// field still parse instead of failing the load on every launch.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Settings {
-    #[serde(rename = "schemaVersion")]
+    #[serde(rename = "schemaVersion", default = "default_schema_version")]
     pub schema_version: u32,
+    #[serde(default = "default_layout")]
     pub layout: LayoutId,
+    #[serde(default = "default_theme")]
     pub theme: Theme,
+    #[serde(default = "default_true")]
     pub sound: bool,
-    #[serde(rename = "promptSize")]
+    #[serde(rename = "promptSize", default = "default_prompt_size")]
     pub prompt_size: u32,
-    #[serde(rename = "uiLanguage")]
+    #[serde(rename = "uiLanguage", default = "default_ui_language")]
     pub ui_language: UiLanguage,
-    #[serde(rename = "fingerGuidance")]
+    #[serde(rename = "fingerGuidance", default = "default_true")]
     pub finger_guidance: bool,
     /// True once the first-launch splash has been shown (issue #7).
-    /// Defaulted so settings saved before this field existed still parse.
     #[serde(rename = "splashSeen", default)]
     pub splash_seen: bool,
 }
@@ -370,6 +398,22 @@ mod tests {
             },
         );
         assert!(patched.splash_seen);
+    }
+
+    #[test]
+    fn settings_missing_fields_take_defaults() {
+        // Settings saved by older builds without later fields must parse
+        // with per-field defaults, not fail every launch (seen in v1.0.1).
+        let partial = r#"{"layout":"romanized","promptSize":40}"#;
+        let parsed: Settings = serde_json::from_str(partial).expect("partial settings parse");
+        assert_eq!(parsed.layout, LayoutId::Romanized);
+        assert_eq!(parsed.prompt_size, 40);
+        assert_eq!(parsed.theme, Theme::System);
+        assert!(parsed.sound);
+        assert_eq!(parsed.ui_language, UiLanguage::En);
+        assert!(parsed.finger_guidance);
+        assert!(!parsed.splash_seen);
+        assert_eq!(parsed.schema_version, SCHEMA_VERSION);
     }
 
     #[test]

@@ -61,6 +61,21 @@ describe("useUiSettings layout", () => {
     expect(mockSave).toHaveBeenCalledWith({ splashSeen: true });
   });
 
+  it("never surfaces a notice when marking the splash seen fails to save", async () => {
+    mockGet.mockResolvedValueOnce(defaultSettings());
+    mockSave.mockRejectedValueOnce(new Error("no store outside Tauri"));
+    const { result } = renderHook(() => useUiSettings());
+    await waitFor(() => {
+      expect(result.current.loaded).toBe(true);
+    });
+    await act(async () => {
+      result.current.markSplashSeen();
+      await Promise.resolve();
+    });
+    expect(result.current.splashSeen).toBe(true);
+    expect(result.current.notice).toBeNull();
+  });
+
   it("falls back with a notice when settings cannot load (covers AC-6)", async () => {
     mockGet.mockRejectedValueOnce(new Error("missing store"));
     const { result } = renderHook(() => useUiSettings());
