@@ -499,3 +499,39 @@ fn _suggested_name_api<R: Runtime>(
 ) -> String {
     suggested_name(store, profiles)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn profile(id: &str, name: &str) -> Profile {
+        Profile {
+            id: id.to_string(),
+            name: name.to_string(),
+            created_at: "2026-01-01T00:00:00Z".to_string(),
+            progress_started_at: "2026-01-01T00:00:00Z".to_string(),
+        }
+    }
+
+    #[test]
+    fn profile_name_validation_trims_required_and_limits_unicode_characters() {
+        assert_eq!(validate_name("  Asha  ").expect("valid"), "Asha");
+        assert!(validate_name("   ").is_err());
+        assert!(validate_name("界".repeat(41).as_str()).is_err());
+    }
+
+    #[test]
+    fn profile_name_uniqueness_is_trimmed_and_case_insensitive() {
+        let profiles = vec![profile("p1", "Asha")];
+        assert!(name_taken(&profiles, "  ASHA ", None));
+        assert!(!name_taken(&profiles, "Asha", Some("p1")));
+    }
+
+    #[test]
+    fn profile_order_is_creation_time_then_id() {
+        let mut profiles = vec![profile("p2", "Second"), profile("p1", "First")];
+        sort_profiles(&mut profiles);
+        assert_eq!(profiles[0].id, "p1");
+        assert_eq!(profiles[1].id, "p2");
+    }
+}

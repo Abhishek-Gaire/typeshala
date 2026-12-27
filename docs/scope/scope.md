@@ -41,7 +41,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 28  | Android compact chrome and safe areas      | Release 19  | done        |
 | 29  | Fluid settings and keyboard sequence hints | Release 19  | done        |
 | 30  | Desktop chrome enlargement and status bar  | Release 19  | done        |
-| 31  | User profiles                              | Release 20  | in-progress |
+| 31  | User profiles                              | Release 20  | done        |
 
 ## Foundations
 
@@ -446,7 +446,7 @@ Enlarged desktop classic chrome and a live typing status bar under the practice 
 
 ## Release 20: user profiles
 
-### 31. User profiles · in-progress
+### 31. User profiles · done
 
 Add up to five local learner profiles so people sharing one installation keep separate progress. Move existing attempts into the first profile, keep settings shared, and let learners select, create, rename, and reset profiles from the practice toolbar.
 **Done when:** two learners keep separate progress, existing attempts survive upgrade and reset, and the profile flow works in English and Nepali by keyboard and touch.
@@ -459,7 +459,7 @@ Add up to five local learner profiles so people sharing one installation keep se
   - [x] Create, rename, validate, and reset profiles (AC-4, AC-5, AC-6)
   - [x] Bilingual accessible controls and shared settings (AC-9)
         Spec [0024](../specs/0024-user-profiles.md) · code in `src-tauri/src/commands/profiles.rs`, `src-tauri/src/models.rs`, `src/features/profiles/`, `src/components/ClassicShell.tsx`
-- [ ] Verify it: `/check verify user profiles`
+- [x] Verify it: `/check verify user profiles`
 
 ## Maintenance
 
