@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { calcAccuracy, calcWpm } from "../../domain/scoring";
 import { countCorrectUnits, deriveFinalUnitErrors, splitUnits } from "../../domain/preeti";
-import { advanceRoman, exactCommit, sequenceFor } from "../../domain/romanize";
+import { advanceRoman, exactCommit, isUnmappedUnit, sequenceFor } from "../../domain/romanize";
 import { nextKey } from "../../domain/keymap";
 import type { NewAttempt } from "../../domain/datastore";
 import type { SessionApi } from "./useTypingSession";
@@ -170,6 +170,30 @@ export function useRomanizedSession(prompt: string, fingerGuidance: boolean): Ro
             baseUnits = [...baseUnits, flushed];
             startBuffer = "";
           }
+        }
+        // Issue #13: a prompt unit with no roman sequence is a literal
+        // passthrough character; it advances only when typed as itself.
+        if (
+          startBuffer === "" &&
+          baseUnits.length < promptUnits.length &&
+          isUnmappedUnit(promptUnits[baseUnits.length])
+        ) {
+          if (char !== promptUnits[baseUnits.length]) {
+            return {
+              units: baseUnits,
+              buffer: "",
+              keystrokes: prev.keystrokes + 1,
+              errorHits: prev.errorHits + 1,
+              wrongKey: char,
+            };
+          }
+          return {
+            units: [...baseUnits, promptUnits[baseUnits.length]],
+            buffer: "",
+            keystrokes: prev.keystrokes + 1,
+            errorHits: prev.errorHits,
+            wrongKey: null,
+          };
         }
         const step = advanceRoman(startBuffer, char);
         if (step.error) {

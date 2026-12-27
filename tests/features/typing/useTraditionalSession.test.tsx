@@ -330,6 +330,29 @@ describe("useTraditionalSession rare conjunct rows (spec 0021)", () => {
     }
   });
 
+  it("accepts a passthrough prompt unit when typed as itself (issue #13)", () => {
+    const { result } = setup("क{");
+    typeKeys(result.current, ["s"]);
+    expect(result.current.typed).toBe("क");
+    act(() => {
+      result.current.typeChar("{");
+    });
+    expect(result.current.typed).toBe("क{");
+    expect(result.current.done).toBe(true);
+    expect(result.current.errorHits).toBe(0);
+  });
+
+  it("rejects a wrong key for a passthrough prompt unit (issue #13)", () => {
+    const { result } = setup("क{");
+    typeKeys(result.current, ["s"]);
+    act(() => {
+      result.current.typeChar("s");
+    });
+    expect(result.current.typed).toBe("क");
+    expect(result.current.errorHits).toBe(1);
+    expect(result.current.wrongKey).toBe("s");
+  });
+
   it("counts a rare letter as one unit of score, not three (covers AC-2)", () => {
     // The whole point of the change: a perfect ट्ट must score the same per
     // letter as a perfect क, and WPM is units per minute by design. calcWpm

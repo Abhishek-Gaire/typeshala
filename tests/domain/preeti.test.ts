@@ -5,6 +5,7 @@ import {
   countCorrectUnits,
   deriveFinalUnitErrors,
   exactCommitPreeti,
+  isUnmappedUnit,
   PREETI_MAP,
   sequenceForPreeti,
   splitUnits,
@@ -79,6 +80,19 @@ describe("sequenceForPreeti", () => {
 
   it("returns empty for latin input (covers AC-5)", () => {
     expect(sequenceForPreeti("s")).toBe("");
+  });
+});
+
+describe("isUnmappedUnit", () => {
+  it("flags latin passthrough characters (issue #13)", () => {
+    expect(isUnmappedUnit("{")).toBe(true);
+    expect(isUnmappedUnit("m")).toBe(true);
+  });
+
+  it("does not flag known units, empty, or spaces", () => {
+    expect(isUnmappedUnit("क")).toBe(false);
+    expect(isUnmappedUnit(" ")).toBe(false);
+    expect(isUnmappedUnit("")).toBe(false);
   });
 });
 
