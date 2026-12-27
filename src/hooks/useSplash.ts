@@ -1,5 +1,5 @@
 /**
- * First-launch splash timing (issue #7). While showing, the splash plays
+ * Launch splash timing (issue #7). While showing, the splash plays
  * its CSS animation (~1.8 s), fades out, then reports seen. Any key or
  * pointer input skips it at once; the skipping input is swallowed in the
  * capture phase so it never reaches the typing screen behind the splash.
@@ -30,7 +30,7 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * Drive the splash while `enabled` (settled settings, not yet seen).
+ * Drive the splash while `enabled` (once settings have loaded).
  * Calls `onSeen` exactly once when the splash finishes or is skipped.
  */
 export function useSplash(enabled: boolean, onSeen: () => void): SplashState {
