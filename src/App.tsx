@@ -16,6 +16,9 @@ import type { NewAttempt } from "./domain/datastore";
 
 type View = { name: "classic" } | { name: "settings" };
 
+/** Nothing is saved when the splash ends, so the next launch shows it again. */
+const ignoreSplashEnd = () => {};
+
 export default function App() {
   const ui = useUiSettings();
   const [view, setView] = useState<View>({ name: "classic" });
@@ -49,9 +52,9 @@ export default function App() {
     void loadGame();
   }, [classicScreen, loadGame, reloadKey]);
 
-  // First-launch splash (issue #7): animated once on every platform;
+  // Splash (issue #7): animated on every launch, on every platform;
   // any key or pointer input skips it without reaching the screen below.
-  const splash = useSplash(ui.loaded && !ui.splashSeen, ui.markSplashSeen);
+  const splash = useSplash(ui.loaded, ignoreSplashEnd);
 
   async function handleDone(attempt: NewAttempt) {
     try {
