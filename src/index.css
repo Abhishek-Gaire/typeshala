@@ -152,3 +152,187 @@
     animation: none !important;
   }
 }
+
+/* Ramayana game theme */
+.ram-stage {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1rem;
+  height: max(18rem, calc(100dvh - 22rem));
+}
+.ram-archer {
+  position: absolute;
+  bottom: 0;
+  width: clamp(4rem, 12%, 9rem);
+}
+.ram-archer img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ram-left {
+  left: 1%;
+}
+.ram-right {
+  right: 1%;
+  transform: scaleX(-1);
+}
+.ram-shot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transform: translate(-50%, 50%);
+  white-space: nowrap;
+}
+.ram-word {
+  padding: 0.125rem 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.ram-shot img {
+  display: block;
+  width: clamp(3.5rem, 8vw, 7.5rem);
+}
+.ram-aim {
+  display: block;
+}
+.ram-flip {
+  transform: scaleX(-1);
+}
+.ram-wobble {
+  animation: ram-wobble 0.25s ease-in-out infinite alternate;
+}
+.ram-recoil {
+  animation: ram-recoil 0.3s ease-out;
+}
+.ram-hit {
+  animation: ram-hit 0.5s linear;
+}
+.ram-right.ram-hit {
+  animation: none;
+}
+.ram-fly {
+  animation: 0.45s ease-in forwards;
+}
+.ram-fly-ravana {
+  animation-name: ram-from-ravana;
+}
+.ram-fly-rama {
+  animation-name: ram-from-rama;
+}
+.ram-fly-rama img {
+  transform: rotate(-22deg);
+}
+.ram-burst {
+  position: absolute;
+  left: var(--meet-x);
+  bottom: var(--meet-y);
+}
+.ram-burst i,
+.ram-burst b {
+  position: absolute;
+  border-radius: 999px;
+  opacity: 0;
+}
+.ram-burst i {
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  animation: ram-spark 0.7s ease-out 0.45s;
+}
+.ram-burst b {
+  width: 60px;
+  height: 60px;
+  margin: -30px;
+  border: 4px solid #f59e0b;
+  animation: ram-ring 0.7s ease-out 0.45s;
+}
+@keyframes ram-wobble {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes ram-recoil {
+  40% {
+    transform: translateX(-12%) rotate(-5deg);
+  }
+}
+@keyframes ram-hit {
+  20%,
+  60% {
+    opacity: 0.2;
+  }
+}
+@keyframes ram-from-ravana {
+  from {
+    left: var(--from-x);
+    bottom: var(--from-y);
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    left: var(--meet-x);
+    bottom: var(--meet-y);
+    opacity: 0;
+  }
+}
+@keyframes ram-from-rama {
+  from {
+    left: 12%;
+    bottom: 18%;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    left: var(--meet-x);
+    bottom: var(--meet-y);
+    opacity: 0;
+  }
+}
+@keyframes ram-spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--angle)) translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(var(--reach));
+  }
+}
+@keyframes ram-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ram-wobble,
+  .ram-recoil,
+  .ram-hit {
+    animation: none;
+  }
+  /* Kept (and near instant) so the end event still clears the clash. */
+  .ram-clash {
+    visibility: hidden;
+  }
+  .ram-fly,
+  .ram-burst i,
+  .ram-burst b {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+}

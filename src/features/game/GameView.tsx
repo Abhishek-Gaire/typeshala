@@ -8,6 +8,7 @@ import { Button } from "../../components/Button";
 import { cleanWords, startGame, tickGame, typeGame, type GameState } from "../../domain/game";
 import type { StringKey } from "../../i18n/keys";
 import type { LayoutId } from "../../domain/datastore";
+import { RamayanaStage } from "./RamayanaStage";
 
 interface Props {
   prompts: string[];
@@ -17,7 +18,15 @@ interface Props {
 }
 
 export function GameView({ prompts, text, onQuit, layout }: Props) {
-  const words = useMemo(() => cleanWords(prompts), [prompts]);
+  // Only offer words the current layout can type.
+  const words = useMemo(() => {
+    const all = cleanWords(prompts);
+    if (layout === undefined) return all;
+    const script = layout === "qwerty" ? /^[A-Za-z]+$/ : /[\u0900-\u097F]/;
+    const fit = all.filter((w) => script.test(w));
+    return fit.length > 0 ? fit : all;
+  }, [prompts, layout]);
+  const [theme, setTheme] = useState<"classic" | "ramayana">("classic");
   const [run, setRun] = useState<GameState | null>(null);
   const [best, setBest] = useState(0);
   const raf = useRef(0);
@@ -75,15 +84,20 @@ export function GameView({ prompts, text, onQuit, layout }: Props) {
 
   if (run === null) {
     return (
-      <div>
-        <Button
-          autoFocus
-          onClick={() => {
-            setRun(startGame(words, Math.random, layout));
-          }}
-        >
-          {text("game.start")}
-        </Button>
+      <div className="flex gap-2">
+        {(["classic", "ramayana"] as const).map((choice) => (
+          <Button
+            key={choice}
+            autoFocus={choice === "classic"}
+            variant={choice === "classic" ? undefined : "quiet"}
+            onClick={() => {
+              setTheme(choice);
+              setRun(startGame(words, Math.random, layout));
+            }}
+          >
+            {text(choice === "classic" ? "game.start" : "game.startRamayana")}
+          </Button>
+        ))}
       </div>
     );
   }
@@ -119,7 +133,7 @@ export function GameView({ prompts, text, onQuit, layout }: Props) {
           <Button
             autoFocus
             onClick={() => {
-              setRun(startGame(words));
+              setRun(startGame(words, Math.random, layout));
             }}
           >
             {text("game.restart")}
@@ -145,20 +159,24 @@ export function GameView({ prompts, text, onQuit, layout }: Props) {
           {text("game.level")}: {run.level}
         </span>
       </div>
-      <div
-        className="relative mb-4 h-105 overflow-hidden rounded-xl border border-(--color-muted)"
-        aria-hidden="true"
-      >
-        {run.words.map((w) => (
-          <span
-            key={w.id}
-            className="absolute text-2xl font-semibold text-(--color-ink)"
-            style={{ left: `${String(w.lane * 80)}%`, top: `${String((w.y / 400) * 100)}%` }}
-          >
-            {w.text}
-          </span>
-        ))}
-      </div>
+      {theme === "ramayana" ? (
+        <RamayanaStage run={run} />
+      ) : (
+        <div
+          className="relative mb-4 h-[max(18rem,calc(100dvh-22rem))] overflow-hidden rounded-xl border border-(--color-muted)"
+          aria-hidden="true"
+        >
+          {run.words.map((w) => (
+            <span
+              key={w.id}
+              className="absolute text-2xl font-semibold text-(--color-ink)"
+              style={{ left: `${String(w.lane * 80)}%`, top: `${String((w.y / 400) * 100)}%` }}
+            >
+              {w.text}
+            </span>
+          ))}
+        </div>
+      )}
       <p className="mb-4 text-xl" aria-live="polite">
         {run.buffer || " "}
       </p>
@@ -174,7 +192,7 @@ export function GameView({ prompts, text, onQuit, layout }: Props) {
         <Button
           variant="quiet"
           onClick={() => {
-            setRun(startGame(words));
+            setRun(startGame(words, Math.random, layout));
           }}
         >
           {text("game.restart")}
