@@ -41,6 +41,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 28  | Android compact chrome and safe areas      | Release 19  | done        |
 | 29  | Fluid settings and keyboard sequence hints | Release 19  | done        |
 | 30  | Desktop chrome enlargement and status bar  | Release 19  | done        |
+| 31  | User profiles                              | Release 20  | in-progress |
 
 ## Foundations
 
@@ -443,6 +444,23 @@ Enlarged desktop classic chrome and a live typing status bar under the practice 
 - [x] Build it: enlarged desktop chrome plus typing status bar
       Code in `src/components/ClassicShell.tsx`, `src/features/classic/ClassicScreen.tsx`
 
+## Release 20: user profiles
+
+### 31. User profiles · in-progress
+
+Add up to five local learner profiles so people sharing one installation keep separate progress. Move existing attempts into the first profile, keep settings shared, and let learners select, create, rename, and reset profiles from the practice toolbar.
+**Done when:** two learners keep separate progress, existing attempts survive upgrade and reset, and the profile flow works in English and Nepali by keyboard and touch.
+
+- [x] Design it (spec): `/architect user profiles`
+      Spec [0024](../specs/0024-user-profiles.md)
+- [x] Build it: `/develop user profiles`
+  - [x] Store migration, default profile, and profile aware commands (AC-1, AC-7, AC-10)
+  - [x] Startup selection, toolbar management, and profile summaries (AC-2, AC-3, AC-8)
+  - [x] Create, rename, validate, and reset profiles (AC-4, AC-5, AC-6)
+  - [x] Bilingual accessible controls and shared settings (AC-9)
+        Spec [0024](../specs/0024-user-profiles.md) · code in `src-tauri/src/commands/profiles.rs`, `src-tauri/src/models.rs`, `src/features/profiles/`, `src/components/ClassicShell.tsx`
+- [ ] Verify it: `/check verify user profiles`
+
 ## Maintenance
 
 ### 27. Unused results and progress cleanup · in-progress
@@ -463,6 +481,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Online leaderboards**: progress stays on device only
 - **Free run history**: decided to save word counts; implementation waits on a save trigger design (spec 0012 follow-up)
 - **Romanized spelling variants**: whether alternate roman spellings count as correct (spec 0006 follow-up)
+- **Profile deletion or revisiting the five profile cap**: deferred from user profiles (spec 0024)
 
 ## Legend
 

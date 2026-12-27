@@ -6,7 +6,10 @@
 use serde::{Deserialize, Serialize};
 
 /// Storage schema version. Bump when a stored shape changes.
-pub const SCHEMA_VERSION: u32 = 1;
+pub const SCHEMA_VERSION: u32 = 2;
+pub const LEGACY_SCHEMA_VERSION: u32 = 1;
+pub const SETTINGS_SCHEMA_VERSION: u32 = 1;
+pub const PROFILE_LIMIT: usize = 5;
 
 /// File name of the JSON store inside the app data dir.
 pub const STORE_FILE: &str = "typeshala.json";
@@ -84,6 +87,8 @@ pub struct Attempt {
     pub errors: Vec<u32>,
     /// False when the learner gave up partway.
     pub completed: bool,
+    #[serde(rename = "profileId")]
+    pub profile_id: String,
 }
 
 /// Input for `save_result`. Same as `Attempt` minus the id.
@@ -101,6 +106,42 @@ pub struct NewAttempt {
     #[serde(default)]
     pub errors: Vec<u32>,
     pub completed: bool,
+    #[serde(rename = "profileId")]
+    pub profile_id: String,
+}
+
+/// A local learner profile. It is a label, not an account.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct Profile {
+    pub id: String,
+    pub name: String,
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    #[serde(rename = "progressStartedAt")]
+    pub progress_started_at: String,
+}
+
+/// Store level profile and schema metadata.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StoreMeta {
+    #[serde(rename = "schemaVersion")]
+    pub schema_version: u32,
+    #[serde(rename = "createdAt")]
+    pub created_at: String,
+    #[serde(rename = "updatedAt")]
+    pub updated_at: String,
+    #[serde(rename = "activeProfileId")]
+    pub active_profile_id: String,
+}
+
+/// Ordered profiles plus the selected active profile.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProfileState {
+    pub profiles: Vec<Profile>,
+    #[serde(rename = "activeProfileId")]
+    pub active_profile_id: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub notice: Option<String>,
 }
 
 /// UI theme choice.
@@ -121,7 +162,7 @@ pub enum UiLanguage {
 }
 
 fn default_schema_version() -> u32 {
-    SCHEMA_VERSION
+    SETTINGS_SCHEMA_VERSION
 }
 
 fn default_layout() -> LayoutId {
@@ -211,7 +252,7 @@ pub struct Progress {
 /// Safe defaults used on first run and after corrupt recovery.
 pub fn default_settings() -> Settings {
     Settings {
-        schema_version: SCHEMA_VERSION,
+        schema_version: SETTINGS_SCHEMA_VERSION,
         layout: LayoutId::Qwerty,
         theme: Theme::System,
         sound: true,
@@ -226,7 +267,7 @@ pub fn default_settings() -> Settings {
 /// (serde drops them) and missing ones keep their current value.
 pub fn merge_settings(current: &Settings, patch: &SettingsPatch) -> Settings {
     let mut next = current.clone();
-    next.schema_version = SCHEMA_VERSION;
+    next.schema_version = SETTINGS_SCHEMA_VERSION;
     if let Some(layout) = patch.layout {
         next.layout = layout;
     }
@@ -255,6 +296,12 @@ pub fn merge_settings(current: &Settings, patch: &SettingsPatch) -> Settings {
 
 /// Check an incoming attempt before it is stored.
 pub fn validate_attempt(input: &NewAttempt) -> Result<(), BridgeError> {
+    if input.profile_id.trim().is_empty() {
+        return Err(BridgeError::new(
+            "validation-failed",
+            "profileId must not be empty".to_string(),
+        ));
+    }
     if input.lesson_id.trim().is_empty() {
         return Err(BridgeError::new(
             "validation-failed",
@@ -327,12 +374,14 @@ mod tests {
             accuracy,
             errors: vec![],
             completed: true,
+            profile_id: "p1".to_string(),
         }
     }
 
     #[test]
     fn rejects_empty_lesson_id() {
         let mut input = NewAttempt {
+            profile_id: "p1".to_string(),
             lesson_id: "  ".to_string(),
             layout: LayoutId::Qwerty,
             started_at: "2026-09-12T00:00:00Z".to_string(),
@@ -350,6 +399,7 @@ mod tests {
     #[test]
     fn rejects_bad_numbers() {
         let base = NewAttempt {
+            profile_id: "p1".to_string(),
             lesson_id: "en-home".to_string(),
             layout: LayoutId::Qwerty,
             started_at: "2026-09-12T00:00:00Z".to_string(),
@@ -413,7 +463,7 @@ mod tests {
         assert_eq!(parsed.ui_language, UiLanguage::En);
         assert!(parsed.finger_guidance);
         assert!(!parsed.splash_seen);
-        assert_eq!(parsed.schema_version, SCHEMA_VERSION);
+        assert_eq!(parsed.schema_version, SETTINGS_SCHEMA_VERSION);
     }
 
     #[test]

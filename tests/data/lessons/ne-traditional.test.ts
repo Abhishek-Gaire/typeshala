@@ -149,6 +149,7 @@ describe("spec 0018 lesson coverage", () => {
           accuracy: 95,
           errors: [],
           completed: true,
+          profileId: "p1",
         }));
     // nt-numbers (12) hands off to nt-common-words-a (14) across the gap.
     const acrossGap = selectLessonsWithProgress(ordered, completedThrough(12));
@@ -173,6 +174,7 @@ describe("spec 0018 lesson coverage", () => {
       accuracy: 95,
       errors: [],
       completed: true,
+      profileId: "p1",
     };
     const withOrphan = selectLessonsWithProgress(ordered, [orphan]);
     const fresh = selectLessonsWithProgress(ordered, []);

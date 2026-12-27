@@ -11,6 +11,8 @@ import type {
   LayoutId,
   Lesson,
   NewAttempt,
+  Profile,
+  ProfileState,
   Progress,
   Settings,
   SettingsPatch,
@@ -63,6 +65,7 @@ export interface ProgressFilter {
   lessonId?: string;
   layout?: LayoutId;
   limit?: number;
+  profileId?: string;
 }
 
 /** Read attempts with optional filters, plus derived per lesson bests. */
@@ -71,6 +74,7 @@ export function getProgress(filter: ProgressFilter = {}): Promise<Progress> {
     lessonId: filter.lessonId ?? null,
     layout: filter.layout ?? null,
     limit: filter.limit ?? null,
+    profileId: filter.profileId ?? null,
   });
 }
 
@@ -82,6 +86,36 @@ export function getSettings(): Promise<Settings> {
 /** Save a partial patch merged over current settings. */
 export function saveSettings(patch: SettingsPatch): Promise<Settings> {
   return call<Settings>("save_settings", { patch });
+}
+
+/** Initialize profile migration and load the active profile state. */
+export function initializeProfiles(): Promise<ProfileState> {
+  return call<ProfileState>("initialize_profiles");
+}
+
+/** Load ordered profiles and the active profile. */
+export function getProfiles(): Promise<ProfileState> {
+  return call<ProfileState>("get_profiles");
+}
+
+/** Create and activate a profile. */
+export function createProfile(name: string): Promise<ProfileState> {
+  return call<ProfileState>("create_profile", { name });
+}
+
+/** Rename a profile without changing its progress. */
+export function renameProfile(profileId: string, name: string): Promise<Profile> {
+  return call<Profile>("rename_profile", { profileId, name });
+}
+
+/** Activate an existing profile. */
+export function setActiveProfile(profileId: string): Promise<ProfileState> {
+  return call<ProfileState>("set_active_profile", { profileId });
+}
+
+/** Reset a profile's progress start time while preserving attempts. */
+export function resetProfileProgress(profileId: string): Promise<Profile> {
+  return call<Profile>("reset_profile_progress", { profileId });
 }
 
 /** Where users get new builds. Single source for the update button. */

@@ -24,6 +24,9 @@ export function ClassicShell({
   screen,
   level,
   layout,
+  profileName,
+  profileAvgWpm,
+  liveWpm,
   name,
   avgWpm,
   version,
@@ -32,25 +35,31 @@ export function ClassicShell({
   onScreen,
   onLevel,
   onLayout,
-  onName,
   onSettings,
   onRestart,
+  onProfiles,
+  profileManagerDisabled,
   children,
 }: {
   screen: ClassicScreenId;
   level: number;
   layout: LayoutId;
-  name: string;
-  avgWpm: number;
+  profileName?: string;
+  profileAvgWpm?: number | null;
+  liveWpm?: number;
+  name?: string;
+  avgWpm?: number;
   version: string | null;
   versionState: VersionState;
   text: (key: StringKey) => string;
   onScreen: (s: ClassicScreenId) => void;
   onLevel: (l: number) => void;
   onLayout: (l: LayoutId) => void;
-  onName: (n: string) => void;
   onSettings: () => void;
   onRestart: () => void;
+  onProfiles?: () => void;
+  profileManagerDisabled?: boolean;
+  onName?: (n: string) => void;
   children: ReactNode;
 }) {
   type MenuId = "perform" | "lessons" | "help";
@@ -340,23 +349,24 @@ export function ClassicShell({
             </button>
           </div>
           <div className={android ? "flex items-center gap-2" : "contents"}>
-            <label
-              className={`flex items-center gap-1 text-black ${android ? "text-[10px]" : "text-sm"}`}
+            <button
+              type="button"
+              disabled={profileManagerDisabled}
+              title={profileManagerDisabled ? text("profile.activeLesson") : text("profile.manage")}
+              onClick={() => onProfiles?.()}
+              className={`bg-[#d4d0c8] px-2 py-1 text-black ${RAISED} ${android ? "text-[10px]" : "text-sm"} disabled:opacity-50`}
             >
-              {text("classic.name")}
-              <input
-                value={name}
-                onChange={(e) => {
-                  onName(e.target.value);
-                }}
-                className={`bg-white px-1 text-black ${SUNKEN} ${android ? "w-12 text-[10px]" : "w-20"}`}
-              />
-            </label>
+              {text("profile.manage")}: {profileName ?? name ?? ""}
+            </button>
             <p
               className={`whitespace-nowrap text-black ${android ? "text-[10px]" : "text-sm"}`}
               aria-live="polite"
             >
-              {text("classic.avgSpeed")}: {Math.round(avgWpm)} w/m
+              {text("classic.avgSpeed")}:{" "}
+              {(profileAvgWpm ?? avgWpm ?? null) === null
+                ? text("profile.noAverage")
+                : `${String(Math.round(profileAvgWpm ?? avgWpm ?? 0))} w/m`}{" "}
+              {text("typing.wpm")}: {Math.round(liveWpm ?? 0)}
             </p>
           </div>
         </div>

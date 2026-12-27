@@ -19,6 +19,7 @@ function attempt(lessonId: string, wpm: number, accuracy: number): Attempt {
     accuracy,
     errors: [],
     completed: true,
+    profileId: "p1",
   };
 }
 
@@ -32,6 +33,7 @@ function valid(): NewAttempt {
     accuracy: 95,
     errors: [],
     completed: true,
+    profileId: "p1",
   };
 }
 

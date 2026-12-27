@@ -13,6 +13,7 @@ function attempt(over: Partial<Attempt> & { lessonId: string }): Attempt {
     accuracy: 95,
     errors: [],
     completed: true,
+    profileId: "p1",
     ...over,
   };
 }

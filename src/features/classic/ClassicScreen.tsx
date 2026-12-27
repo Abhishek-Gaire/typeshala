@@ -190,16 +190,20 @@ export function ClassicScreen({
   screen,
   level,
   layout,
+  profileId,
   text,
   onDone,
   onStats,
+  onActiveChange,
 }: {
   screen: ClassicCategory | "free";
   level: number;
   layout: LayoutId;
+  profileId?: string;
   text: (key: StringKey) => string;
   onDone: (attempt: NewAttempt, lesson: Lesson) => void;
   onStats: (wpm: number) => void;
+  onActiveChange?: (active: boolean) => void;
 }) {
   // Free typing raw keys (lifted from FreeView so drilling can return to
   // the same text) and the snapshot being drilled, if any (issue #11).
@@ -256,7 +260,8 @@ export function ClassicScreen({
   useEffect(() => {
     saved.current = false;
     startMs.current = Date.now();
-  }, [lesson.id]);
+    onActiveChange?.(false);
+  }, [lesson.id, onActiveChange]);
   useEffect(() => {
     onStats(session.wpm);
   }, [session.wpm, onStats]);
@@ -265,19 +270,23 @@ export function ClassicScreen({
       saved.current = true;
       // Free runs (typing or drilling your own text) are never saved.
       if (screen !== "free") {
-        const pending = session.buildAttempt(
-          lesson.id,
-          new Date(startMs.current).toISOString(),
-          Date.now() - startMs.current,
-        );
+        const pending = {
+          ...session.buildAttempt(
+            lesson.id,
+            new Date(startMs.current).toISOString(),
+            Date.now() - startMs.current,
+          ),
+          profileId: profileId ?? "",
+        };
         onDone(pending, lesson);
       }
+      onActiveChange?.(false);
       session.reset();
       startMs.current = Date.now();
       saved.current = false;
       boxRef.current?.focus();
     }
-  }, [session.done, lesson, session, onDone, screen]);
+  }, [session.done, lesson, session, onDone, screen, profileId, onActiveChange]);
 
   const boxRef = useRef<HTMLDivElement>(null);
   const [press, setPress] = useState<KeyPress | null>(null);
@@ -330,7 +339,9 @@ export function ClassicScreen({
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
       session.backspace();
     } else if (e.key.length === 1) {
+      onActiveChange?.(true);
       e.preventDefault();
+      onActiveChange?.(true);
       const expectedCode = expectedKeyCode();
       const hitCode = e.code !== "" ? e.code : expectedCode;
       setPress((p) => ({
@@ -350,6 +361,7 @@ export function ClassicScreen({
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
       session.backspace();
     } else if (key.kind === "char" || key.kind === "space") {
+      onActiveChange?.(true);
       const expectedCode = expectedKeyCode();
       setPress((p) => ({
         code: key.code,
@@ -367,6 +379,7 @@ export function ClassicScreen({
     romanized.reset();
     saved.current = false;
     startMs.current = Date.now();
+    onActiveChange?.(false);
     boxRef.current?.focus();
   }
 

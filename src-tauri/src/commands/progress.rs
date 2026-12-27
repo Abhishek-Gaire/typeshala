@@ -6,7 +6,8 @@
 use tauri::{AppHandle, Runtime};
 
 use crate::models::{
-    derive_bests, validate_attempt, Attempt, BridgeError, LayoutId, NewAttempt, Progress,
+    derive_bests, validate_attempt, Attempt, BridgeError, LayoutId, NewAttempt, Profile, Progress,
+    StoreMeta,
 };
 use crate::store::open_store;
 
@@ -28,7 +29,17 @@ pub fn save_result<R: Runtime>(
         ));
     }
     let store = open_store(&app)?;
-    let mut attempts = read_attempts(&store);
+    let mut attempts = read_attempts(&store)?;
+    let profiles = read_profiles(&store)?;
+    if !profiles
+        .iter()
+        .any(|profile| profile.id == attempt.profile_id)
+    {
+        return Err(BridgeError::new(
+            "not-found",
+            "profile was not found".to_string(),
+        ));
+    }
     let saved = Attempt {
         id: next_id(&attempts),
         lesson_id: attempt.lesson_id,
@@ -39,6 +50,7 @@ pub fn save_result<R: Runtime>(
         accuracy: attempt.accuracy,
         errors: attempt.errors,
         completed: attempt.completed,
+        profile_id: attempt.profile_id,
     };
     attempts.push(saved.clone());
     store.set(
@@ -67,9 +79,21 @@ pub fn get_progress<R: Runtime>(
     lesson_id: Option<String>,
     layout: Option<LayoutId>,
     limit: Option<usize>,
+    profile_id: Option<String>,
 ) -> Result<Progress, BridgeError> {
     let store = open_store(&app)?;
-    let mut attempts = read_attempts(&store);
+    let profiles = read_profiles(&store)?;
+    let meta = read_meta(&store)?;
+    let selected_profile_id = profile_id.unwrap_or(meta.active_profile_id);
+    let profile = profiles
+        .iter()
+        .find(|profile| profile.id == selected_profile_id)
+        .ok_or_else(|| BridgeError::new("not-found", "profile was not found".to_string()))?;
+    let mut attempts = read_attempts(&store)?;
+    attempts.retain(|attempt| {
+        attempt.profile_id == profile.id
+            && attempt.started_at.as_str() >= profile.progress_started_at.as_str()
+    });
     if let Some(lesson_id) = lesson_id {
         attempts.retain(|attempt| attempt.lesson_id == lesson_id);
     }
@@ -85,11 +109,47 @@ pub fn get_progress<R: Runtime>(
 }
 
 /// Read the raw attempt array. Missing key means no attempts yet.
-fn read_attempts<R: Runtime>(store: &tauri_plugin_store::Store<R>) -> Vec<Attempt> {
-    match store.get("attempts") {
-        Some(value) => serde_json::from_value(value).unwrap_or_default(),
-        None => Vec::new(),
-    }
+fn read_attempts<R: Runtime>(
+    store: &tauri_plugin_store::Store<R>,
+) -> Result<Vec<Attempt>, BridgeError> {
+    let Some(value) = store.get("attempts") else {
+        return Ok(Vec::new());
+    };
+    serde_json::from_value(value).map_err(|err| {
+        BridgeError::new(
+            "store-read-failed",
+            format!("attempts cannot be decoded: {err}"),
+        )
+    })
+}
+
+fn read_profiles<R: Runtime>(
+    store: &tauri_plugin_store::Store<R>,
+) -> Result<Vec<Profile>, BridgeError> {
+    let Some(value) = store.get("profiles") else {
+        return Ok(Vec::new());
+    };
+    serde_json::from_value(value).map_err(|err| {
+        BridgeError::new(
+            "store-read-failed",
+            format!("profiles cannot be decoded: {err}"),
+        )
+    })
+}
+
+fn read_meta<R: Runtime>(store: &tauri_plugin_store::Store<R>) -> Result<StoreMeta, BridgeError> {
+    let Some(value) = store.get("meta") else {
+        return Err(BridgeError::new(
+            "store-read-failed",
+            "store meta is missing".to_string(),
+        ));
+    };
+    serde_json::from_value(value).map_err(|err| {
+        BridgeError::new(
+            "store-read-failed",
+            format!("store meta cannot be decoded: {err}"),
+        )
+    })
 }
 
 /// Next attempt id from date plus counter. Unique and sortable.
@@ -149,10 +209,14 @@ mod tests {
             .plugin(tauri_plugin_store::Builder::new().build())
             .build(mock_context(noop_assets()))
             .expect("mock app builds");
+        let profile_state = crate::commands::profiles::initialize_profiles(app.handle().clone())
+            .expect("profiles initialize");
+        let active_profile_id = profile_state.active_profile_id;
         let attempt = NewAttempt {
+            profile_id: active_profile_id.clone(),
             lesson_id: "cl-all-3-rn".to_string(),
             layout: LayoutId::Romanized,
-            started_at: "2026-10-09T00:00:00Z".to_string(),
+            started_at: "2099-10-09T00:00:00Z".to_string(),
             duration_ms: 32_908,
             wpm: 8.4,
             accuracy: 100.0,
@@ -162,7 +226,14 @@ mod tests {
         let saved = save_result(app.handle().clone(), attempt).expect("save works");
         assert_eq!(saved.lesson_id, "cl-all-3-rn");
         assert_eq!(saved.layout, LayoutId::Romanized);
-        let progress = get_progress(app.handle().clone(), None, None, None).expect("read works");
+        let progress = get_progress(
+            app.handle().clone(),
+            None,
+            None,
+            None,
+            Some(active_profile_id),
+        )
+        .expect("read works");
         assert_eq!(progress.attempts.len(), 1);
         assert_eq!(progress.attempts[0].lesson_id, "cl-all-3-rn");
         assert_eq!(progress.attempts[0].layout, LayoutId::Romanized);

@@ -5,7 +5,7 @@ mod commands;
 mod models;
 mod store;
 
-use commands::{lessons, progress, settings, verify};
+use commands::{lessons, profiles, progress, settings, verify};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -19,6 +19,12 @@ pub fn run() {
             progress::get_progress,
             settings::get_settings,
             settings::save_settings,
+            profiles::initialize_profiles,
+            profiles::get_profiles,
+            profiles::create_profile,
+            profiles::rename_profile,
+            profiles::set_active_profile,
+            profiles::reset_profile_progress,
             verify::verify_log
         ])
         .run(tauri::generate_context!())
