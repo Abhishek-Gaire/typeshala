@@ -27,6 +27,18 @@ describe("convertFreeText", () => {
     expect(convertFreeText("mam", "romanized")).toBe("मm");
   });
 
+  it("keeps a pending prefix visible when the next key breaks the sequence (issue #12)", () => {
+    expect(convertFreeText("ne", "romanized")).toBe("ne");
+    expect(convertFreeText("nepal", "romanized")).toBe("neपl");
+    expect(convertFreeText("mx", "romanized")).toBe("mx");
+    expect(convertFreeText("kx", "romanized")).toBe("kx");
+  });
+
+  it("keeps a pending prefix visible when a space or Devanagari key interrupts it (issue #12)", () => {
+    expect(convertFreeText("n ", "romanized")).toBe("n ");
+    expect(convertFreeText("nम", "romanized")).toBe("nम");
+  });
+
   it("passes Devanagari keys through (OS Nepali keyboard)", () => {
     expect(convertFreeText("म", "traditional")).toBe("म");
     expect(convertFreeText("मम", "romanized")).toBe("मम");
