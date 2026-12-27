@@ -21,21 +21,21 @@ export function convertFreeText(raw: string, layout: LayoutId): string {
   let pending = "";
   let out = "";
   for (const ch of raw) {
-    if (ch === " ") {
-      out += flushExact(pending) ?? "";
-      pending = "";
-      out += " ";
-      continue;
-    }
-    if (DEVANAGARI.test(ch)) {
-      out += flushExact(pending) ?? "";
+    if (ch === " " || DEVANAGARI.test(ch)) {
+      // A pending prefix that cannot complete is still echoed as typed,
+      // so no typed key is silently discarded (issue #12).
+      out += flushExact(pending) ?? pending;
       pending = "";
       out += ch;
       continue;
     }
     const step = advance(pending, ch);
     out += step.commits.join("");
-    if (step.error) out += ch;
+    if (step.error) {
+      // The buffered letters of a dropped invalid sequence stay visible.
+      if (pending !== "" && step.commits.length === 0) out += pending;
+      out += ch;
+    }
     pending = step.buffer;
   }
   return out + (flushExact(pending) ?? pending);

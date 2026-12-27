@@ -65,6 +65,25 @@ describe("ClassicScreen tap input", () => {
     expect(screen.getByText("मम")).toBeDefined();
   });
 
+  it("keeps a pending prefix visible when the next key breaks the sequence (issue #12)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="romanized"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    for (const key of "ne") {
+      fireEvent.keyDown(box, { key, code: `Key${key.toUpperCase()}` });
+    }
+    expect(screen.getByText("ne")).toBeDefined();
+  });
+
   it("drills free-typed Traditional text, never saves it, and returns to the text (issue #11)", () => {
     const done: unknown[] = [];
     render(
