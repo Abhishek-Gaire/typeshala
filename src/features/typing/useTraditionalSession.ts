@@ -7,6 +7,7 @@ import {
   deriveFinalUnitErrors,
   exactCommitPreeti,
   isCombiningMark,
+  isUnmappedUnit,
   sequenceForPreeti,
   splitUnits,
 } from "../../domain/preeti";
@@ -177,6 +178,30 @@ export function useTraditionalSession(
         // Extendable short units (k before फ, t before थ, c before आ) hold
         // in the buffer until they settle or the next key resolves them.
         const baseUnits = prev.units;
+        // Issue #13: a prompt unit with no Preeti sequence is a literal
+        // passthrough character; it advances only when typed as itself.
+        if (
+          prev.buffer === "" &&
+          baseUnits.length < promptUnits.length &&
+          isUnmappedUnit(promptUnits[baseUnits.length])
+        ) {
+          if (char !== promptUnits[baseUnits.length]) {
+            return {
+              units: baseUnits,
+              buffer: "",
+              keystrokes: prev.keystrokes + 1,
+              errorHits: prev.errorHits + 1,
+              wrongKey: char,
+            };
+          }
+          return {
+            units: [...baseUnits, promptUnits[baseUnits.length]],
+            buffer: "",
+            keystrokes: prev.keystrokes + 1,
+            errorHits: prev.errorHits,
+            wrongKey: null,
+          };
+        }
         const step = advancePreeti(prev.buffer, char);
         const base = baseUnits.length;
         if (step.commits.length === 0) {

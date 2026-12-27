@@ -1,6 +1,12 @@
 /** Romanize step tests (spec 0006, AC-2, AC-5). */
 import { describe, expect, it } from "vitest";
-import { advanceRoman, exactCommit, ROMAN_MAP, sequenceFor } from "../../src/domain/romanize";
+import {
+  advanceRoman,
+  exactCommit,
+  isUnmappedUnit,
+  ROMAN_MAP,
+  sequenceFor,
+} from "../../src/domain/romanize";
 
 describe("advanceRoman", () => {
   it("completes a single key char", () => {
@@ -88,6 +94,19 @@ describe("sequenceFor", () => {
   it("returns empty for latin input and conjunct clusters (covers AC-5)", () => {
     expect(sequenceFor("k")).toBe("");
     expect(sequenceFor("क्ष")).toBe("");
+  });
+});
+
+describe("isUnmappedUnit", () => {
+  it("flags latin passthrough characters (issue #13)", () => {
+    expect(isUnmappedUnit("m")).toBe(true);
+    expect(isUnmappedUnit("5")).toBe(true);
+  });
+
+  it("does not flag known units, empty, or spaces", () => {
+    expect(isUnmappedUnit("क")).toBe(false);
+    expect(isUnmappedUnit(" ")).toBe(false);
+    expect(isUnmappedUnit("")).toBe(false);
   });
 });
 

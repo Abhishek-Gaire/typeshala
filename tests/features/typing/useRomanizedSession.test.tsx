@@ -26,6 +26,29 @@ describe("useRomanizedSession", () => {
     expect(result.current.errorHits).toBe(0);
   });
 
+  it("commits a passthrough prompt unit when typed as itself (issue #13)", () => {
+    const { result } = setup("हm");
+    typeKeys(result.current, ["h", "a"]);
+    expect(result.current.typed).toBe("ह");
+    act(() => {
+      result.current.typeChar("m");
+    });
+    expect(result.current.typed).toBe("हm");
+    expect(result.current.done).toBe(true);
+    expect(result.current.errorHits).toBe(0);
+  });
+
+  it("rejects a wrong key for a passthrough prompt unit (issue #13)", () => {
+    const { result } = setup("हm");
+    typeKeys(result.current, ["h", "a"]);
+    act(() => {
+      result.current.typeChar("k");
+    });
+    expect(result.current.typed).toBe("ह");
+    expect(result.current.errorHits).toBe(1);
+    expect(result.current.wrongKey).toBe("k");
+  });
+
   it("steps the lit key through a pending sequence", () => {
     const { result } = setup("क");
     expect(result.current.hint).toBe("K");

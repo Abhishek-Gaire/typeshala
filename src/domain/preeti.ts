@@ -277,6 +277,14 @@ export function advancePreeti(buffer: string, key: string): PreetiAdvance {
   }
 }
 
+/**
+ * True when a prompt unit has no Preeti sequence: a literal passthrough
+ * character (issue #13), e.g. `{` on the Traditional layout.
+ */
+export function isUnmappedUnit(unit: string): boolean {
+  return unit !== "" && unit !== " " && sequenceForPreeti(unit) === "";
+}
+
 /** True for a single Devanagari mark that must shape with a base before it.
  * Separate spans break the shaper and draw a dotted circle placeholder. */
 export function isCombiningMark(unit: string): boolean {

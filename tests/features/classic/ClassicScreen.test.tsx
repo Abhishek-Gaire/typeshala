@@ -144,6 +144,53 @@ describe("ClassicScreen tap input", () => {
     expect(screen.getByLabelText("typed").textContent).toBe("_");
   });
 
+  it("drills free-typed text containing the unmapped `{` (issue #13)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="traditional"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    let box = screen.getByRole("textbox");
+    box.focus();
+    for (const k of "xflb{s") {
+      fireEvent.keyDown(box, { key: k, code: k === "{" ? "BracketLeft" : `Key${k.toUpperCase()}` });
+    }
+    expect(screen.getByText("हादि{क")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "free.drill" }));
+    box = screen.getByRole("textbox");
+    for (const k of "xflb{s") {
+      fireEvent.keyDown(box, { key: k, code: k === "{" ? "BracketLeft" : `Key${k.toUpperCase()}` });
+    }
+    // The drill completes with the `{` kept as a passthrough unit.
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
+  });
+
+  it("drills free-typed Romanized text containing a passthrough letter (issue #13)", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="romanized"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    let box = screen.getByRole("textbox");
+    box.focus();
+    fireEvent.keyDown(box, { key: "m", code: "KeyM" });
+    expect(screen.getByText("m")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "free.drill" }));
+    box = screen.getByRole("textbox");
+    fireEvent.keyDown(box, { key: "m", code: "KeyM" });
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
+  });
+
   it("advances the drill on the expected tap and holds on a wrong tap", () => {
     render(
       <ClassicScreen

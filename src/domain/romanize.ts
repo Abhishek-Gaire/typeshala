@@ -53,6 +53,14 @@ export const ROMAN_MAP: Record<string, string> = {
 
 const SEQUENCES = Object.keys(ROMAN_MAP);
 
+/**
+ * True when a prompt unit has no roman sequence: a literal passthrough
+ * character (issue #13), e.g. a lone `m` in free Romanized text.
+ */
+export function isUnmappedUnit(unit: string): boolean {
+  return unit !== "" && unit !== " " && sequenceFor(unit) === "";
+}
+
 /** True when some known sequence starts with the buffer. */
 function isPrefix(buffer: string): boolean {
   return SEQUENCES.some((s) => s.startsWith(buffer));
