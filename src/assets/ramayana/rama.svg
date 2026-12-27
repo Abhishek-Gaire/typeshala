@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 200" width="180" height="200" role="img" aria-label="Rama with a bow"><g stroke="#1c1917" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M42 60 L62 54 L74 112 L56 118Z" fill="#92400e"/><path d="M62 118 L44 188 L66 188 L80 140 L96 188 L118 188 L100 118Z" fill="#facc15"/>
+<path d="M60 68 Q80 58 100 68 L102 122 L60 122Z" fill="#60a5fa"/><path d="M62 70 L100 118 L100 122 L86 122 L60 82Z" fill="#ea580c"/>
+<circle cx="80" cy="44" r="19" fill="#60a5fa"/><path transform="translate(80 28) scale(1)" d="M-18 0 L-20 -18 L-8 -9 L0 -26 L8 -9 L20 -18 L18 0Z" fill="#fbbf24"/>
+<circle cx="88" cy="42" r="1.5" fill="#1c1917"/><path d="M84 53 q5 3 9 0" fill="none"/>
+<path d="M96 76 L140 84" stroke="#60a5fa" stroke-width="11" fill="none"/><path d="M68 76 L58 96 L92 88" stroke="#60a5fa" stroke-width="10" fill="none"/>
+<path d="M132 30 Q172 84 132 138" fill="none" stroke="#92400e" stroke-width="6"/><path d="M132 30 L92 88 L132 138" fill="none" stroke-width="1.5"/></g></svg>

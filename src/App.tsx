@@ -162,7 +162,8 @@ export default function App() {
               <StateView kind="loading" text={ui.text} />
             ) : (
               <GameView
-                key={`game-${String(restartKey)}`}
+                key={`game-${layout}-${String(restartKey)}`}
+                layout={layout}
                 prompts={gamePrompts}
                 text={ui.text}
                 onQuit={() => {
