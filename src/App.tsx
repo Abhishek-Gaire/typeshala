@@ -41,7 +41,7 @@ export default function App() {
   const [restartKey, setRestartKey] = useState(0);
   const [profileState, setProfileState] = useState<ProfileState | null>(null);
   const [profileAverages, setProfileAverages] = useState<ProfileAverages>({});
-  const [profileDialogMode, setProfileDialogMode] = useState<"picker" | "manager" | null>(null);
+  const [profileDialogMode, setProfileDialogMode] = useState<"manager" | null>(null);
   const [profileError, setProfileError] = useState("");
   const [activeLesson, setActiveLesson] = useState(false);
 
@@ -72,15 +72,14 @@ export default function App() {
         setProfileState(state);
         setProfileError("");
         if (state.notice === "invalid-active-profile-repaired") {
-          setProfileError(ui.text("profile.invalidActive"));
+          setProfileError("profile.invalidActive");
         }
-        if (state.profiles.length > 1) setProfileDialogMode("picker");
         return refreshProfileAverages(state);
       })
       .catch(() => {
-        setProfileError(ui.text("profile.loadFailed"));
+        setProfileError("profile.loadFailed");
       });
-  }, [refreshProfileAverages, ui]);
+  }, [refreshProfileAverages]);
 
   const loadGame = useCallback(async () => {
     setGameLoading(true);
