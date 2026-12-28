@@ -5,7 +5,8 @@
  */
 
 /** Storage schema version. Bump when a stored shape changes. */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
+export const SETTINGS_SCHEMA_VERSION = 1;
 
 /** Typing layout a lesson or attempt belongs to. */
 export type LayoutId = "qwerty" | "romanized" | "traditional";
@@ -39,10 +40,28 @@ export interface Attempt {
   accuracy: number;
   errors: number[];
   completed: boolean;
+  profileId: string;
 }
 
 /** Input for `save_result`. Same as `Attempt` minus the id. */
-export type NewAttempt = Omit<Attempt, "id">;
+export type NewAttempt = Omit<Attempt, "id" | "profileId"> & {
+  profileId?: string;
+};
+
+/** A local learner profile. */
+export interface Profile {
+  id: string;
+  name: string;
+  createdAt: string;
+  progressStartedAt: string;
+}
+
+/** Ordered profiles plus the selected active profile. */
+export interface ProfileState {
+  profiles: Profile[];
+  activeProfileId: string;
+  notice?: string;
+}
 
 /** Learner settings. Stored under the `settings` key. */
 export interface Settings {
@@ -88,7 +107,7 @@ export class BridgeError extends Error {
 /** Safe defaults used on first run and after corrupt recovery. */
 export function defaultSettings(): Settings {
   return {
-    schemaVersion: SCHEMA_VERSION,
+    schemaVersion: SETTINGS_SCHEMA_VERSION,
     layout: "qwerty",
     theme: "system",
     sound: true,
@@ -105,7 +124,7 @@ export function defaultSettings(): Settings {
  * their current value. Out of range prompt sizes are ignored.
  */
 export function mergeSettings(current: Settings, patch: SettingsPatch): Settings {
-  const next: Settings = { ...current, schemaVersion: SCHEMA_VERSION };
+  const next: Settings = { ...current, schemaVersion: SETTINGS_SCHEMA_VERSION };
   if (patch.layout !== undefined) next.layout = patch.layout;
   if (patch.theme !== undefined) next.theme = patch.theme;
   if (patch.sound !== undefined) next.sound = patch.sound;
@@ -120,6 +139,9 @@ export function mergeSettings(current: Settings, patch: SettingsPatch): Settings
 
 /** Check an incoming attempt before it is stored. Throws a BridgeError. */
 export function validateAttempt(input: NewAttempt): void {
+  if (input.profileId === undefined || input.profileId.trim() === "") {
+    throw new BridgeError("validation-failed", "profileId must not be empty");
+  }
   if (input.lessonId.trim() === "") {
     throw new BridgeError("validation-failed", "lessonId must not be empty");
   }

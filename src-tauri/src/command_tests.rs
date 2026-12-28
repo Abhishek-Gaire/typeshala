@@ -6,6 +6,7 @@
 
 #[cfg(test)]
 mod e2e {
+    use crate::commands::profiles;
     use crate::commands::{lessons, progress, settings};
     use crate::models::{LayoutId, NewAttempt, SettingsPatch, Theme, STORE_FILE};
     use tauri::test::{mock_builder, mock_context, noop_assets, MockRuntime};
@@ -19,11 +20,12 @@ mod e2e {
         app.handle().clone()
     }
 
-    fn new_attempt(lesson: &str, wpm: f64) -> NewAttempt {
+    fn new_attempt(lesson: &str, wpm: f64, profile_id: &str) -> NewAttempt {
         NewAttempt {
+            profile_id: profile_id.to_string(),
             lesson_id: lesson.to_string(),
             layout: LayoutId::Qwerty,
-            started_at: "2026-09-12T00:00:00Z".to_string(),
+            started_at: "2099-09-12T00:00:00Z".to_string(),
             duration_ms: 60_000,
             wpm,
             accuracy: 96.0,
@@ -50,6 +52,9 @@ mod e2e {
     fn store_commands_end_to_end() {
         let app = mock_app();
         clean(&app);
+        let profile_state =
+            profiles::initialize_profiles(app.clone()).expect("profiles initialize");
+        let active_profile_id = profile_state.active_profile_id;
 
         // Lessons: bundled content loads ordered, bad id errors (AC-2).
         let all = lessons::load_lessons(app.clone(), None).expect("lessons load");
@@ -81,20 +86,36 @@ mod e2e {
         assert_eq!(again.theme, Theme::Dark);
 
         // Attempts: save assigns id, bad payloads rejected (AC-1).
-        let saved =
-            progress::save_result(app.clone(), new_attempt("en-home", 32.5)).expect("save works");
+        let saved = progress::save_result(
+            app.clone(),
+            new_attempt("en-home", 32.5, &active_profile_id),
+        )
+        .expect("save works");
         assert_eq!(saved.lesson_id, "en-home");
         assert!(!saved.id.is_empty());
-        let mut bad = new_attempt("en-home", 32.5);
+        let mut bad = new_attempt("en-home", 32.5, &active_profile_id);
         bad.accuracy = 101.0;
         assert!(progress::save_result(app.clone(), bad).is_err());
-        assert!(progress::save_result(app.clone(), new_attempt("missing-lesson", 30.0)).is_err());
+        assert!(progress::save_result(
+            app.clone(),
+            new_attempt("missing-lesson", 30.0, &active_profile_id)
+        )
+        .is_err());
 
         // Progress: filters, derived bests, limit (AC-1, AC-5).
-        progress::save_result(app.clone(), new_attempt("en-home", 40.0))
-            .expect("second save works");
-        let all_progress =
-            progress::get_progress(app.clone(), None, None, None).expect("progress reads");
+        progress::save_result(
+            app.clone(),
+            new_attempt("en-home", 40.0, &active_profile_id),
+        )
+        .expect("second save works");
+        let all_progress = progress::get_progress(
+            app.clone(),
+            None,
+            None,
+            None,
+            Some(active_profile_id.clone()),
+        )
+        .expect("progress reads");
         assert!(all_progress.attempts.len() >= 2);
         let best = all_progress
             .bests
@@ -102,11 +123,18 @@ mod e2e {
             .find(|b| b.lesson_id == "en-home")
             .expect("best exists");
         assert_eq!(best.wpm, 40.0);
-        let filtered = progress::get_progress(app.clone(), Some("en-top".to_string()), None, None)
-            .expect("filtered reads");
+        let filtered = progress::get_progress(
+            app.clone(),
+            Some("en-top".to_string()),
+            None,
+            None,
+            Some(active_profile_id.clone()),
+        )
+        .expect("filtered reads");
         assert!(filtered.attempts.is_empty());
         let limited =
-            progress::get_progress(app.clone(), None, None, Some(1)).expect("limited reads");
+            progress::get_progress(app.clone(), None, None, Some(1), Some(active_profile_id))
+                .expect("limited reads");
         assert_eq!(limited.attempts.len(), 1);
 
         // Corrupt recovery: defaults plus empty history plus backup (AC-4).
@@ -117,7 +145,8 @@ mod e2e {
         let app2 = mock_app();
         let recovered = settings::get_settings(app2.clone()).expect("recovers on defaults");
         assert_eq!(recovered.theme, crate::models::Theme::System);
-        let history = progress::get_progress(app2, None, None, None).expect("history reads");
+        profiles::initialize_profiles(app2.clone()).expect("fresh profiles initialize");
+        let history = progress::get_progress(app2, None, None, None, None).expect("history reads");
         assert!(history.attempts.is_empty());
         let backups: Vec<_> = std::fs::read_dir(&dir)
             .expect("read dir")

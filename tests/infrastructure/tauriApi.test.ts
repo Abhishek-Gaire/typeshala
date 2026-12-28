@@ -90,6 +90,7 @@ describe("saveResult", () => {
       accuracy: 95,
       errors: [],
       completed: true,
+      profileId: "p1",
     };
     mockInvoke.mockResolvedValueOnce({ ...attempt, id: "a1" });
     const saved = await saveResult(attempt);
@@ -106,6 +107,7 @@ describe("getProgress", () => {
       lessonId: "en-home",
       layout: "qwerty",
       limit: 10,
+      profileId: null,
     });
   });
 
@@ -116,6 +118,7 @@ describe("getProgress", () => {
       lessonId: null,
       layout: null,
       limit: null,
+      profileId: null,
     });
   });
 });

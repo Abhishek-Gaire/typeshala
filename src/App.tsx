@@ -11,8 +11,18 @@ import { SplashScreen } from "./components/SplashScreen";
 import { ClassicScreen } from "./features/classic/ClassicScreen";
 import type { ClassicScreenId } from "./domain/classicLayout";
 import { isStringKey } from "./i18n/keys";
-import { loadLessons, saveResult } from "./infrastructure/tauriApi";
-import type { NewAttempt } from "./domain/datastore";
+import {
+  createProfile,
+  getProgress,
+  initializeProfiles,
+  loadLessons,
+  renameProfile,
+  resetProfileProgress,
+  saveResult,
+  setActiveProfile,
+} from "./infrastructure/tauriApi";
+import type { NewAttempt, ProfileState } from "./domain/datastore";
+import { ProfileDialog, type ProfileAverages } from "./features/profiles/ProfileDialog";
 
 type View = { name: "classic" } | { name: "settings" };
 
@@ -27,11 +37,49 @@ export default function App() {
   const [gameLoading, setGameLoading] = useState(false);
   const [classicScreen, setClassicScreen] = useState<ClassicScreenId>("home");
   const [classicLevel, setClassicLevel] = useState(1);
-  const [classicName, setClassicName] = useState("");
   const [classicWpm, setClassicWpm] = useState(0);
   const [restartKey, setRestartKey] = useState(0);
+  const [profileState, setProfileState] = useState<ProfileState | null>(null);
+  const [profileAverages, setProfileAverages] = useState<ProfileAverages>({});
+  const [profileDialogMode, setProfileDialogMode] = useState<"manager" | null>(null);
+  const [profileError, setProfileError] = useState("");
+  const [activeLesson, setActiveLesson] = useState(false);
 
   const layout = ui.layout;
+
+  const refreshProfileAverages = useCallback(async (state: ProfileState) => {
+    const entries = await Promise.all(
+      state.profiles.map(async (profile) => {
+        try {
+          const progress = await getProgress({ profileId: profile.id });
+          const completed = progress.attempts.filter((attempt) => attempt.completed);
+          const average =
+            completed.length === 0
+              ? null
+              : completed.reduce((sum, attempt) => sum + attempt.wpm, 0) / completed.length;
+          return [profile.id, average] as const;
+        } catch {
+          return [profile.id, null] as const;
+        }
+      }),
+    );
+    setProfileAverages(Object.fromEntries(entries));
+  }, []);
+
+  useEffect(() => {
+    void initializeProfiles()
+      .then((state) => {
+        setProfileState(state);
+        setProfileError("");
+        if (state.notice === "invalid-active-profile-repaired") {
+          setProfileError("profile.invalidActive");
+        }
+        return refreshProfileAverages(state);
+      })
+      .catch(() => {
+        setProfileError("profile.loadFailed");
+      });
+  }, [refreshProfileAverages]);
 
   const loadGame = useCallback(async () => {
     setGameLoading(true);
@@ -58,9 +106,50 @@ export default function App() {
 
   async function handleDone(attempt: NewAttempt) {
     try {
-      await saveResult(attempt);
+      await saveResult({
+        ...attempt,
+        profileId: profileState?.activeProfileId ?? "",
+      });
+      if (profileState !== null) await refreshProfileAverages(profileState);
     } catch {
       // Result screen removed: stay in practice on save failure.
+    }
+  }
+
+  async function handleProfileOk(
+    selectedProfileId: string,
+    createName: string | null,
+    renames: Map<string, string>,
+  ) {
+    try {
+      let state: ProfileState | null = null;
+      if (createName !== null) {
+        state = await createProfile(createName);
+      } else {
+        state = await setActiveProfile(selectedProfileId);
+      }
+      for (const [profileId, name] of renames) {
+        await renameProfile(profileId, name);
+      }
+      if (createName === null) {
+        state = await setActiveProfile(selectedProfileId);
+      } else {
+        state = await initializeProfiles();
+      }
+      setProfileState(state);
+      await refreshProfileAverages(state);
+      setProfileDialogMode(null);
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : ui.text("profile.loadFailed"));
+    }
+  }
+
+  async function handleProfileReset(profileId: string) {
+    try {
+      await resetProfileProgress(profileId);
+      if (profileState !== null) await refreshProfileAverages(profileState);
+    } catch (error) {
+      setProfileError(error instanceof Error ? error.message : ui.text("profile.loadFailed"));
     }
   }
 
@@ -71,6 +160,22 @@ export default function App() {
       </LayoutShell>
     );
   }
+  if (profileState === null) {
+    return (
+      <LayoutShell>
+        {profileError !== "" ? (
+          <StateView kind="error" text={ui.text} />
+        ) : (
+          <StateView kind="loading" text={ui.text} />
+        )}
+      </LayoutShell>
+    );
+  }
+
+  const activeProfile =
+    profileState.profiles.find((profile) => profile.id === profileState.activeProfileId) ??
+    profileState.profiles[0];
+  const profileAverage = profileAverages[activeProfile.id] ?? null;
 
   return (
     <LayoutShell fluid={view.name === "settings"}>
@@ -86,6 +191,28 @@ export default function App() {
         <p role="status" className="px-4 pt-2 text-sm">
           {isStringKey(ui.notice) ? ui.text(ui.notice) : ui.notice}
         </p>
+      )}
+      {profileError !== "" && (
+        <p role="status" className="px-4 pt-2 text-sm">
+          {profileError}
+        </p>
+      )}
+      {profileDialogMode !== null && (
+        <ProfileDialog
+          profiles={profileState.profiles}
+          activeProfileId={profileState.activeProfileId}
+          averages={profileAverages}
+          locale={ui.locale}
+          mode={profileDialogMode}
+          text={ui.text}
+          onCancel={() => {
+            setProfileDialogMode(null);
+          }}
+          onOk={async (selectedId, createName, renames) => {
+            await handleProfileOk(selectedId, createName, renames);
+          }}
+          onResetConfirm={handleProfileReset}
+        />
       )}
       {view.name === "settings" ? (
         <div className="flex-1 bg-(--color-surface) pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-(--color-ink)">
@@ -138,8 +265,9 @@ export default function App() {
           screen={classicScreen}
           level={classicLevel}
           layout={layout}
-          name={classicName}
-          avgWpm={classicWpm}
+          profileName={activeProfile.name}
+          profileAvgWpm={profileAverage}
+          liveWpm={classicWpm}
           version={ui.version}
           versionState={ui.versionState}
           text={ui.text}
@@ -149,10 +277,13 @@ export default function App() {
             ui.setLayout(l);
             setReloadKey((k) => k + 1);
           }}
-          onName={setClassicName}
           onSettings={() => {
             setView({ name: "settings" });
           }}
+          onProfiles={() => {
+            if (!activeLesson) setProfileDialogMode("manager");
+          }}
+          profileManagerDisabled={activeLesson}
           onRestart={() => {
             setRestartKey((k) => k + 1);
           }}
@@ -177,7 +308,9 @@ export default function App() {
               screen={classicScreen}
               level={classicLevel}
               layout={layout}
+              profileId={profileState.activeProfileId}
               text={ui.text}
+              onActiveChange={setActiveLesson}
               onDone={(attempt) => {
                 void handleDone(attempt);
               }}

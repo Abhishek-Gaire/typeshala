@@ -14,6 +14,7 @@ function attempt(): Attempt {
     accuracy: 96,
     errors: [],
     completed: true,
+    profileId: "p1",
   };
 }
 

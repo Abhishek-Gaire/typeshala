@@ -21,6 +21,7 @@ function attempt(lessonId: string, wpm = 20, completed = true): Attempt {
     accuracy: 95,
     errors: [],
     completed,
+    profileId: "p1",
   };
 }
 
