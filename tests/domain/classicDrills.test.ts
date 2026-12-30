@@ -10,14 +10,8 @@ import {
   TRADITIONAL_ALL_L2_TOKENS,
   TRADITIONAL_ALL_L3_SENTENCES,
 } from "../../src/domain/classicDrills";
-import {
-  ALL_L3_SENTENCES,
-  buildPrompt,
-  CLASSIC_KEYS,
-  columnPairs,
-  columnTriples,
-  ROMANIZED_ALL_L3_WORDS,
-} from "../../src/domain/drillPattern";
+import { CLASSIC_KEYS, buildPrompt, ROMANIZED_ALL_L3_WORDS } from "../../src/domain/drillPattern";
+import { ENGLISH_CLASSIC_DRILL_LINES } from "../../src/domain/englishClassicDrillLines";
 import { tokensForPrompt } from "../../src/domain/promptPaging";
 import {
   advancePreeti,
@@ -156,26 +150,39 @@ describe("bundled drill rows", () => {
     expect(CLASSIC_DRILLS_ROMANIZED).toHaveLength(12);
   });
 
-  it("builds Home English L1 from true finger mirror pairs, ten reps each", () => {
-    const home = ALL_CLASSIC_DRILLS.find((row) => row.id === "cl-home-1-en");
-    expect(home?.prompt).toBe(
-      buildPrompt(
-        [
-          ["aaa", ";;;"],
-          ["sss", "lll"],
-          ["ddd", "kkk"],
-          ["fff", "jjj"],
-          ["ggg", "hhh"],
-        ],
-        10,
-      ),
+  it("keeps 43 ordered lines on every English drill id", () => {
+    expect(Object.keys(ENGLISH_CLASSIC_DRILL_LINES).sort()).toEqual(
+      CLASSIC_DRILLS.map((row) => row.id).sort(),
     );
+    for (const lines of Object.values(ENGLISH_CLASSIC_DRILL_LINES)) {
+      expect(lines).toHaveLength(43);
+    }
+    expect(ENGLISH_CLASSIC_DRILL_LINES).toMatchSnapshot("exact English classic drill lines");
   });
 
-  it("builds All English L1 from cross row columns, 20 pairs and 400 tokens (spec 0019 AC-1)", () => {
-    const all = ALL_CLASSIC_DRILLS.find((row) => row.id === "cl-all-1-en");
-    expect(all?.prompt).toBe(buildPrompt(columnPairs(), 10));
-    expect(tokensForPrompt(all?.prompt ?? "")).toHaveLength(400);
+  it("uses only row letters plus punctuation in Home and Top drill lines (spec 0025 AC-6)", () => {
+    const home = new Set("asdfghjkl");
+    const top = new Set("asdfghjklqwertyuiop");
+    for (const [id, lines] of Object.entries(ENGLISH_CLASSIC_DRILL_LINES)) {
+      const allowed = id.startsWith("cl-home-") ? home : id.startsWith("cl-top-") ? top : undefined;
+      if (allowed === undefined) continue;
+      for (const [lineIndex, line] of lines.entries()) {
+        for (const char of line) {
+          // Every letter must come from the row letter keys; anything else
+          // is punctuation, which is allowed in both Home and Top checks.
+          if (/[a-zA-Z]/.test(char)) {
+            expect(
+              allowed.has(char.toLowerCase()),
+              `${id} line ${String(lineIndex + 1)} uses ${char}`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+    // The quotation marks in Home Level 3 are punctuation and stay allowed.
+    expect(ENGLISH_CLASSIC_DRILL_LINES["cl-home-3-en"]).toContain(
+      '"gas" "has" "jag" "lag" "gas" "has"',
+    );
   });
 
   it("repeats every Traditional group 30 times at L1 and 10 times at L2/L3 (All L3 is sentences)", () => {
@@ -306,49 +313,6 @@ describe("romanized rows (spec 0022)", () => {
 });
 
 describe("english row lengths", () => {
-  it("holds 100 tokens on single row Level 1 for AC-1", () => {
-    for (const id of ["cl-home-1-en", "cl-top-1-en", "cl-bottom-1-en"]) {
-      const row = ALL_CLASSIC_DRILLS.find((r) => r.id === id);
-      expect(tokensForPrompt(row?.prompt ?? ""), id).toHaveLength(100);
-    }
-  });
-
-  it("holds 60 tokens on single row Level 2 and 100 on All Level 2 columns (spec 0019 AC-2)", () => {
-    for (const id of ["cl-home-2-en", "cl-top-2-en", "cl-bottom-2-en"]) {
-      const row = ALL_CLASSIC_DRILLS.find((r) => r.id === id);
-      expect(tokensForPrompt(row?.prompt ?? ""), id).toHaveLength(60);
-    }
-    const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-2-en");
-    expect(tokensForPrompt(all?.prompt ?? ""), "cl-all-2-en").toHaveLength(100);
-  });
-
-  it("holds 50 tokens on single row Level 3 and 56 on All Level 3 sentences", () => {
-    for (const id of ["cl-home-3-en", "cl-top-3-en", "cl-bottom-3-en"]) {
-      const row = ALL_CLASSIC_DRILLS.find((r) => r.id === id);
-      expect(tokensForPrompt(row?.prompt ?? ""), id).toHaveLength(50);
-    }
-    const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-3-en");
-    expect(tokensForPrompt(all?.prompt ?? "")).toHaveLength(56);
-  });
-
-  it("builds All Level 2 from finger column triples for AC-2 (spec 0019)", () => {
-    const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-2-en");
-    expect(all?.prompt).toBe(buildPrompt(columnTriples(), 10));
-  });
-
-  it("holds three distinct chars per All Level 2 token with no back to back (spec 0019 AC-2)", () => {
-    const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-2-en");
-    for (const token of tokensForPrompt(all?.prompt ?? "")) {
-      expect(token).toHaveLength(3);
-      expect(new Set(token).size).toBe(3);
-    }
-  });
-
-  it("builds All Level 3 from review sentences emitted once", () => {
-    const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-3-en");
-    expect(all?.prompt).toBe(ALL_L3_SENTENCES.join(" "));
-  });
-
   it("builds Traditional All Level 3 from review sentences emitted once", () => {
     const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-3-tr");
     expect(all?.prompt).toBe(TRADITIONAL_ALL_L3_SENTENCES.join(" "));
@@ -404,23 +368,7 @@ describe("traditional row lengths", () => {
   });
 });
 
-describe("all cross row content rules (spec 0019 AC-1 through AC-4)", () => {
-  it("shares no English All Level 1 group with any row local Level 1 group", () => {
-    const local = new Set<string>();
-    for (const id of ["cl-home-1-en", "cl-top-1-en", "cl-bottom-1-en"]) {
-      const row = ALL_CLASSIC_DRILLS.find((r) => r.id === id);
-      const tokens = tokensForPrompt(row?.prompt ?? "");
-      for (let i = 0; i + 2 <= tokens.length; i += 2) {
-        local.add(`${tokens[i]} ${tokens[i + 1]}`);
-      }
-    }
-    const all = ALL_CLASSIC_DRILLS.find((r) => r.id === "cl-all-1-en");
-    const allTokens = tokensForPrompt(all?.prompt ?? "");
-    for (let i = 0; i + 2 <= allTokens.length; i += 2) {
-      expect(local.has(`${allTokens[i]} ${allTokens[i + 1]}`)).toBe(false);
-    }
-  });
-
+describe("Traditional All content rules (spec 0019 AC-3 and AC-4)", () => {
   it("lists the exact Traditional All cross row tokens in order", () => {
     expect(TRADITIONAL_ALL_L1_TOKENS).toEqual([
       "बसत्रउ",
@@ -530,6 +478,7 @@ describe("romanized row lengths", () => {
 describe("row level guarantees", () => {
   it("keeps single spacing with no lead or trail space on every row", () => {
     for (const row of ALL_CLASSIC_DRILLS) {
+      if (row.layout === "qwerty") continue;
       expect(row.prompt, row.id).toBe(row.prompt.trim());
       expect(row.prompt.includes("  "), row.id).toBe(false);
     }
@@ -537,31 +486,12 @@ describe("row level guarantees", () => {
 
   it("holds zero back to back units on every Level 2 and Level 3 row for AC-6", () => {
     for (const row of ALL_CLASSIC_DRILLS) {
+      if (row.layout === "qwerty") continue;
       const diff = row.difficulty ?? 1;
       if (diff <= 1) continue;
       const units = splitUnits(row.prompt).filter((u) => u !== " ");
       for (let i = 1; i < units.length; i++) {
         expect(units[i], `${row.id} at ${String(i)}`).not.toBe(units[i - 1]);
-      }
-    }
-  });
-
-  it("keeps every English token on its screen key set for AC-9", () => {
-    const keysFor = (category: string): Set<string> => {
-      const rows = category === "all" ? ["home", "top", "bottom"] : [category];
-      const keys = new Set<string>();
-      for (const r of rows) {
-        const entry = CLASSIC_KEYS[r as "home" | "top" | "bottom"];
-        for (const k of [...entry.left, ...entry.right]) keys.add(k);
-      }
-      return keys;
-    };
-    for (const row of CLASSIC_DRILLS) {
-      const keys = keysFor(row.category ?? "all");
-      for (const token of tokensForPrompt(row.prompt)) {
-        for (const char of token) {
-          expect(keys.has(char.toLowerCase()), `${row.id} token ${token} uses ${char}`).toBe(true);
-        }
       }
     }
   });

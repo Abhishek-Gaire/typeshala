@@ -42,6 +42,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 29  | Fluid settings and keyboard sequence hints | Release 19  | done        |
 | 30  | Desktop chrome enlargement and status bar  | Release 19  | done        |
 | 31  | User profiles                              | Release 20  | done        |
+| 32  | English classic drill lines                | Release 21  | done        |
 
 ## Foundations
 
@@ -460,6 +461,21 @@ Add up to five local learner profiles so people sharing one installation keep se
   - [x] Bilingual accessible controls and shared settings (AC-9)
         Spec [0024](../specs/0024-user-profiles.md) · code in `src-tauri/src/commands/profiles.rs`, `src-tauri/src/models.rs`, `src/features/profiles/`, `src/components/ClassicShell.tsx`
 - [x] Verify it: `/check verify user profiles`
+
+## Release 21: English classic drill lines
+
+### 32. English classic drill lines · in-progress
+
+Replace the 12 English classic prompts with 43 exact lines each, shown one line at a time, while keeping cumulative results for one complete run.
+**Done when:** every English drill displays its exact 43 lines one at a time, saves one cumulative attempt after line 43, and Traditional plus Romanized behavior stays unchanged.
+
+- [x] Design it (spec): `/architect English classic drill lines`
+      Spec [0025](../specs/0025-english-classic-drill-lines.md)
+- [x] Build it: `/develop English classic drill lines`
+  - [x] Bundle the exact English lines and cover their counts plus key rules (AC-1, AC-2, AC-6)
+  - [x] Advance lines and save cumulative runs at the cycle boundary (AC-3, AC-4, AC-5)
+  - [x] Keep Nepali behavior, responsive display, tests, and docs correct (AC-3, AC-7, AC-8)
+- [x] Verify it: `/check verify English classic drill lines`
 
 ## Maintenance
 

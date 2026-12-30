@@ -18,9 +18,10 @@ Every screen in this set uses one shared shell, top to bottom.
    - 3 layout buttons: Nepal flag (Nepali Traditional), `अ` (Nepali Romanized), UK flag (English). Global language and layout switch. You stay on the same screen and level, only the prompt source and keyboard glyphs change.
    - Name field (shows a name such as `tashi`, session only) and a readout `Avg.speed : 12 w/m` that updates live as you type.
 5. Main content area: large white space above the prompt. Keep the generous empty space from the original. No mascot art in v1, only spacing.
-6. Prompt display: single-line paging (spec `0014`), left aligned, large Devanagari text:
-   - One page of whole groups at a time (8 groups per page). Target slice in blue on one line; the rest of the drill pattern is hidden until you type to the page edge, then the prompt slides to the next page (still for reduced motion). No counter row.
-   - Typed slice in black below the target: mirrors the page slice up to the cursor, with a visible caret.
+6. Prompt display: single-line focus (spec `0014`), left aligned, large Devanagari text:
+   - Nepali drills show one page of whole groups at a time (8 groups per page). Target slice in blue; the rest stays hidden until the page edge, then the prompt slides to the next page. No counter row.
+   - English classic drills show one exact source line at a time (spec `0025`), wrap it within the available width, and advance after its last character. The 43 lines form one saved run.
+   - Typed text in black below the target, with a visible caret. English source spacing is preserved.
    - Repetition drill format in drill screens, not free sentences.
 7. Virtual keyboard: large graphic spanning the lower half of the window:
    - Full physical layout with QWERTY row structure plus number row plus Tab, Caps Lock, Shift (both), Ctrl (both), Alt (both), Backspace, Enter, Space.

@@ -1,25 +1,33 @@
 /**
- * Bundled classic drill rows. English rows are generated from the screen key
- * set plus a level rule (specs 0017, 0019); Traditional rows are compact token
- * groups with one repeat count (spec 0015, counts corrected by spec 0017,
- * All L1/L2 cross row groups by spec 0019); Romanized rows follow the English
- * pattern over the roman map chars, bucketed by first pressed key (spec 0022).
- * L1 allows repeats, L2/L3 never repeat back to back.
- * Exception: All L3 English and All L3 Traditional are review sentences (repeat 1), not triples.
+ * Bundled classic drill rows. English rows use source-authored lines (spec
+ * 0025); Traditional rows are compact token groups with one repeat count
+ * (spec 0015, counts corrected by spec 0017, All L1/L2 cross row groups by
+ * spec 0019); Romanized rows follow the English pattern over the roman map
+ * chars, bucketed by first pressed key (spec 0022).
+ * L1 allows repeats, L2/L3 never repeat back to back for generated rows.
+ * Traditional All L3 is a review sentence list emitted once.
  */
-import {
-  buildPrompt,
-  englishGroups,
-  romanizedGroups,
-  type DrillKeyRow,
-  type DrillSpec,
-} from "./drillPattern";
+import { buildPrompt, romanizedGroups, type DrillKeyRow, type DrillSpec } from "./drillPattern";
 import { drillPassesDifficulty } from "./classicLayout";
 import { splitUnits } from "./preeti";
 import type { Lesson } from "./datastore";
+import {
+  ENGLISH_CLASSIC_DRILL_LINES,
+  type EnglishClassicDrillId,
+} from "./englishClassicDrillLines";
+import type { ClassicCategory } from "./classicLayout";
 
-/** English (QWERTY) row meta plus generated groups, spec 0017. */
-const ENGLISH_SPECS: DrillSpec[] = [
+/** English (QWERTY) row metadata, with exact source lines keyed by id. */
+type EnglishDrillMeta = {
+  id: EnglishClassicDrillId;
+  layout: "qwerty";
+  title: string;
+  order: number;
+  category: ClassicCategory;
+  difficulty: number;
+};
+
+const ENGLISH_SPECS: EnglishDrillMeta[] = [
   {
     id: "cl-home-1-en",
     layout: "qwerty",
@@ -27,8 +35,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 201,
     category: "home",
     difficulty: 1,
-    groups: englishGroups("home", 1),
-    repeat: 10,
   },
   {
     id: "cl-home-2-en",
@@ -37,8 +43,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 202,
     category: "home",
     difficulty: 2,
-    groups: englishGroups("home", 2),
-    repeat: 10,
   },
   {
     id: "cl-home-3-en",
@@ -47,8 +51,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 203,
     category: "home",
     difficulty: 3,
-    groups: englishGroups("home", 3),
-    repeat: 10,
   },
   {
     id: "cl-top-1-en",
@@ -57,8 +59,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 204,
     category: "top",
     difficulty: 1,
-    groups: englishGroups("top", 1),
-    repeat: 10,
   },
   {
     id: "cl-top-2-en",
@@ -67,8 +67,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 205,
     category: "top",
     difficulty: 2,
-    groups: englishGroups("top", 2),
-    repeat: 10,
   },
   {
     id: "cl-top-3-en",
@@ -77,8 +75,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 206,
     category: "top",
     difficulty: 3,
-    groups: englishGroups("top", 3),
-    repeat: 10,
   },
   {
     id: "cl-bottom-1-en",
@@ -87,8 +83,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 207,
     category: "bottom",
     difficulty: 1,
-    groups: englishGroups("bottom", 1),
-    repeat: 10,
   },
   {
     id: "cl-bottom-2-en",
@@ -97,8 +91,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 208,
     category: "bottom",
     difficulty: 2,
-    groups: englishGroups("bottom", 2),
-    repeat: 10,
   },
   {
     id: "cl-bottom-3-en",
@@ -107,8 +99,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 209,
     category: "bottom",
     difficulty: 3,
-    groups: englishGroups("bottom", 3),
-    repeat: 10,
   },
   {
     id: "cl-all-1-en",
@@ -117,8 +107,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 210,
     category: "all",
     difficulty: 1,
-    groups: englishGroups("all", 1),
-    repeat: 10,
   },
   {
     id: "cl-all-2-en",
@@ -127,8 +115,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 211,
     category: "all",
     difficulty: 2,
-    groups: englishGroups("all", 2),
-    repeat: 10,
   },
   {
     id: "cl-all-3-en",
@@ -137,8 +123,6 @@ const ENGLISH_SPECS: DrillSpec[] = [
     order: 212,
     category: "all",
     difficulty: 3,
-    groups: englishGroups("all", 3),
-    repeat: 1,
   },
 ];
 
@@ -495,8 +479,11 @@ function lessonFromSpec(spec: DrillSpec): Lesson {
   };
 }
 
-/** English (QWERTY) drill rows, specs 0017 and 0019. */
-export const CLASSIC_DRILLS: Lesson[] = ENGLISH_SPECS.map(lessonFromSpec);
+/** English (QWERTY) drill rows, spec 0025. */
+export const CLASSIC_DRILLS: Lesson[] = ENGLISH_SPECS.map((spec) => ({
+  ...spec,
+  prompt: ENGLISH_CLASSIC_DRILL_LINES[spec.id].join(""),
+}));
 
 /** Traditional (Preeti) drill rows, spec 0015 with spec 0017 counts and spec 0019 All L1/L2. */
 export const CLASSIC_DRILLS_TRADITIONAL: Lesson[] = TRADITIONAL_SPECS.map(lessonFromSpec);
@@ -515,6 +502,8 @@ export const ALL_CLASSIC_DRILLS: Lesson[] = [
 export function lintClassicDrills(rows: Lesson[] = ALL_CLASSIC_DRILLS): string[] {
   const bad: string[] = [];
   for (const r of rows) {
+    // English practice lines are source-authored and are not generated by difficulty rules.
+    if (r.layout === "qwerty") continue;
     const diff = r.difficulty ?? 1;
     const units = splitUnits(r.prompt).filter((u) => u !== " ");
     if (!drillPassesDifficulty(units, diff)) bad.push(r.id);

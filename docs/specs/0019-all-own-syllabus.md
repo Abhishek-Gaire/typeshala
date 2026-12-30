@@ -3,9 +3,11 @@
 **Date**: 2026-09-21
 **Status**: Accepted
 
+**Superseded in part (2026-12-28)**: English All level 1 and 2 group rules, along with all other English classic drill content, are replaced by [spec 0025](0025-english-classic-drill-lines.md). The Traditional All rules in this spec remain in force.
+
 ## Summary
 
-The All screen currently replays Home, Top and Bottom groups, so the review teaches no new motion. This spec gives All level 1 and 2 their own cross row groups in both layouts: finger columns in English, mixed row combos in Traditional. Row local rows and All level 3 sentences stay exactly as they are.
+The All screen review needed distinct cross row groups. This spec records the Traditional All level 1 and 2 groups. Its former English All level 1 and 2 rules were superseded by spec 0025, which now provides exact English practice lines for every drill. Traditional rows and All level 3 content remain governed here.
 
 ## Context
 

@@ -15,6 +15,7 @@ export function ClassicPrompt({
   pending,
   pageIndex,
   pageTotal,
+  wrap = false,
 }: {
   units: string[];
   typed: string[];
@@ -22,13 +23,19 @@ export function ClassicPrompt({
   pending?: string;
   pageIndex: number;
   pageTotal: number;
+  /** Preserve source spaces and wrap authored English drill lines. */
+  wrap?: boolean;
 }) {
   const renderReference = () => (
     <div
       aria-label="reference"
-      className="w-max max-w-none text-left whitespace-nowrap text-[#0000aa]"
+      className={
+        wrap
+          ? "w-fit min-w-0 max-w-full wrap-break-word text-left whitespace-pre-wrap text-[#0000aa]"
+          : "w-max max-w-none text-left whitespace-nowrap text-[#0000aa]"
+      }
     >
-      {units.join("").replace(/ /g, "  ")}
+      {wrap ? units.join("") : units.join("").replace(/ /g, "  ")}
     </div>
   );
 
@@ -38,7 +45,7 @@ export function ClassicPrompt({
     const groups: Array<{ text: string; good: boolean; last: boolean }> = [];
     typed.forEach((t, i) => {
       const good = t === (units[i] ?? "");
-      const display = t === " " ? "  " : t;
+      const display = t === " " ? (wrap ? " " : "  ") : t;
       const prev = groups.length > 0 ? groups[groups.length - 1] : undefined;
       if (prev !== undefined && typed[i - 1] !== " " && isCombiningMark(t)) {
         prev.text += display;
@@ -55,7 +62,14 @@ export function ClassicPrompt({
     const expectedUnit = units[typed.length] ?? "";
     const ghost = showPending && expectedUnit !== "" ? expectedUnit : "";
     return (
-      <div aria-label="typed" className="w-max max-w-none text-left whitespace-nowrap">
+      <div
+        aria-label="typed"
+        className={
+          wrap
+            ? "w-fit min-w-0 max-w-full wrap-break-word text-left whitespace-pre-wrap"
+            : "w-max max-w-none text-left whitespace-nowrap"
+        }
+      >
         {groups.map((g, i) => (
           <span
             key={i}
@@ -93,13 +107,13 @@ export function ClassicPrompt({
   const android = isAndroid();
   return (
     <div
-      className={`mx-auto flex w-fit max-w-full min-w-0 flex-col items-center gap-1 overflow-x-clip bg-white text-center leading-tight font-medium tracking-wide whitespace-nowrap ${android ? "text-[clamp(1rem,7vh,2rem)]" : "text-[clamp(1rem,4vw,2.5rem)]"}`}
+      className={`mx-auto flex ${wrap ? "w-full items-center text-center whitespace-normal" : "w-fit items-center text-center whitespace-nowrap"} max-w-full min-w-0 flex-col gap-1 overflow-x-clip bg-white leading-tight font-medium tracking-wide ${android ? "text-[clamp(1rem,7vh,2rem)]" : "text-[clamp(1rem,4vw,2.5rem)]"}`}
       aria-label="prompt"
       aria-live="polite"
     >
       <div
         key={[pageIndex, pageTotal].join("/")}
-        className="flex w-max max-w-none flex-col items-start gap-1 motion-safe:animate-[prompt-page-in_200ms_ease-out]"
+        className={`flex ${wrap ? "w-fit min-w-0 max-w-full" : "w-max max-w-none"} flex-col items-start gap-1 motion-safe:animate-[prompt-page-in_200ms_ease-out]`}
       >
         {renderReference()}
         {renderTyped()}

@@ -4,3 +4,6 @@ target/
 node_modules/
 src-tauri/gen/
 src-tauri/target/
+english-practice-lines.md
+english-drills-agent-prompt.md
+english-drills-issue.md

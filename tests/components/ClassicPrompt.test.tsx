@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ClassicPrompt } from "../../src/components/ClassicPrompt";
+import { ENGLISH_CLASSIC_DRILL_LINES } from "../../src/domain/englishClassicDrillLines";
 
 describe("paged ClassicPrompt", () => {
   it("shows one page with no counter row and marks wrong units", () => {
@@ -60,5 +61,43 @@ describe("paged ClassicPrompt", () => {
       expect(line.className).toContain("whitespace-nowrap");
       expect(line.className).toContain("w-max");
     }
+  });
+
+  it("preserves source spacing and wraps a line within its container", () => {
+    render(
+      <ClassicPrompt
+        units={["a", " ", " ", "b"]}
+        typed={["a", " "]}
+        pageIndex={0}
+        pageTotal={43}
+        wrap
+      />,
+    );
+    expect(screen.getByLabelText("reference").textContent).toBe("a  b");
+    expect(screen.getByLabelText("typed").textContent).toBe("a _");
+    expect(screen.getByLabelText("reference").className).toContain("whitespace-pre-wrap");
+    expect(screen.getByLabelText("reference").className).toContain("wrap-break-word");
+    expect(screen.getByLabelText("prompt").className).toContain("w-full");
+    // Short lines shrink-wrap and stay centered like the Nepali prompt;
+    // only a line wider than the container wraps.
+    expect(screen.getByLabelText("prompt").className).toContain("items-center");
+    expect(screen.getByLabelText("prompt").className).not.toContain("items-start");
+    expect(screen.getByLabelText("reference").className).toContain("w-fit");
+    expect(screen.getByLabelText("prompt").className).not.toContain("whitespace-nowrap");
+  });
+
+  it("wraps a long English drill line and keeps its exact text", () => {
+    const longest = Object.values(ENGLISH_CLASSIC_DRILL_LINES)
+      .flat()
+      .sort((a, b) => b.length - a.length)[0];
+    expect(longest).toBeDefined();
+    render(
+      <ClassicPrompt units={longest.split("")} typed={[]} pageIndex={0} pageTotal={43} wrap />,
+    );
+    const reference = screen.getByLabelText("reference");
+    expect(reference.textContent).toBe(longest);
+    expect(reference.className).toContain("whitespace-pre-wrap");
+    expect(reference.className).toContain("wrap-break-word");
+    expect(reference.className).not.toContain("whitespace-nowrap");
   });
 });

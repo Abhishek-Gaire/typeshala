@@ -134,7 +134,10 @@ export function ClassicKeyboard({
               );
               const tappable =
                 onTapKey !== undefined &&
-                (key.kind === "char" || key.kind === "space" || key.code === "Backspace");
+                (key.kind === "char" ||
+                  key.kind === "space" ||
+                  key.code === "Backspace" ||
+                  (layout === "qwerty" && (key.code === "ShiftLeft" || key.code === "ShiftRight")));
               if (tappable) {
                 const tap = onTapKey;
                 return (

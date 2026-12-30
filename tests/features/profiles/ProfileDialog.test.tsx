@@ -63,12 +63,15 @@ describe("ProfileDialog", () => {
   });
 
   it("shows profile averages and disables adding at the five profile limit", () => {
-    const five = Array.from({ length: 5 }, (_, index) => ({
-      id: `p${index + 1}`,
-      name: `Learner ${index + 1}`,
-      createdAt: `2026-01-0${index + 1}T00:00:00Z`,
-      progressStartedAt: `2026-01-0${index + 1}T00:00:00Z`,
-    }));
+    const five = Array.from({ length: 5 }, (_, index) => {
+      const n = String(index + 1);
+      return {
+        id: `p${n}`,
+        name: `Learner ${n}`,
+        createdAt: `2026-01-0${n}T00:00:00Z`,
+        progressStartedAt: `2026-01-0${n}T00:00:00Z`,
+      };
+    });
     renderDialog({
       profiles: five,
       activeProfileId: "p1",
