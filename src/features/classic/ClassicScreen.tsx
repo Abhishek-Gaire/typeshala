@@ -127,6 +127,11 @@ function FreeView({
     boxRef.current?.focus();
   }
 
+  // Same shell geometry as the drill screens below (flex-1 column, button
+  // row on top, prompt area growing above the board, desktop status bar),
+  // so ClassicKeyboard lands in the same place on Home/Top/Bottom/All/Free.
+  // Text here is literal black, not theme ink: this box is always white, so
+  // dark-theme ink (near-white) would vanish on it, as in the drill prompt.
   return (
     <div
       ref={boxRef}
@@ -135,40 +140,77 @@ function FreeView({
       onPointerDown={guardTouchFocus}
       role="textbox"
       aria-label={text("classic.free")}
-      className={`rounded bg-white focus:outline-none ${android ? "flex min-h-0 flex-1 flex-col p-2" : "p-6"}`}
+      className={`flex flex-1 flex-col bg-white focus:outline-none ${android ? "min-h-0" : ""}`}
       style={{ outline: "none" }}
     >
-      <p className="mb-2 text-sm text-(--color-muted)">{text("free.hint")}</p>
-      <p className="min-h-16 text-2xl text-(--color-ink)">{typed === "" ? " " : typed}</p>
-      <p role="status" className="mt-2 text-sm">
-        {text("typing.wpm")}: {wpm}
-      </p>
-      <ClassicKeyboard layout={layout} next={last} press={press} onTapKey={onTapKey} />
-      <div className="mt-4 flex gap-2">
-        {typed.trim() !== "" && (
+      <div
+        className={
+          android
+            ? "mx-auto flex w-full min-w-0 flex-1 flex-col px-2 pt-1"
+            : "mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-6"
+        }
+      >
+        <div className="flex justify-end gap-2">
+          {typed.trim() !== "" && (
+            <Button
+              compact={android}
+              onClick={() => {
+                onDrill(typed);
+              }}
+            >
+              {text("free.drill")}
+            </Button>
+          )}
           <Button
             compact={android}
+            variant="quiet"
             onClick={() => {
-              onDrill(typed);
+              onRawChange("");
+              setElapsedMs(0);
+              startRef.current = null;
+              if (timerRef.current) clearInterval(timerRef.current);
+              timerRef.current = null;
+              boxRef.current?.focus();
             }}
           >
-            {text("free.drill")}
+            {text("typing.restart")}
           </Button>
-        )}
-        <Button
-          compact={android}
-          variant="quiet"
-          onClick={() => {
-            onRawChange("");
-            setElapsedMs(0);
-            startRef.current = null;
-            if (timerRef.current) clearInterval(timerRef.current);
-            timerRef.current = null;
-            boxRef.current?.focus();
-          }}
+        </div>
+        <div
+          className={
+            android
+              ? "flex w-full min-w-0 flex-none items-end justify-safe-center overflow-hidden pb-0"
+              : "flex w-full min-w-0 flex-1 items-end justify-safe-center overflow-hidden pb-5"
+          }
         >
-          {text("typing.restart")}
-        </Button>
+          <div className="mx-auto w-fit max-w-full min-w-0">
+            {android && <p className="mb-2 text-sm text-black/60">{text("free.hint")}</p>}
+            <p
+              className={`min-h-16 text-left leading-tight font-medium tracking-wide break-words text-black ${android ? "text-[clamp(1rem,7vh,2rem)]" : "text-[clamp(1rem,4vw,2.5rem)]"}`}
+            >
+              {typed === "" ? " " : typed}
+            </p>
+            {android && (
+              <p role="status" className="mt-2 text-sm text-black">
+                {text("typing.wpm")}: {wpm}
+              </p>
+            )}
+          </div>
+        </div>
+        <ClassicKeyboard layout={layout} next={last} press={press} onTapKey={onTapKey} />
+        {!android && (
+          <div aria-label="status" className="-mx-4 flex gap-1 bg-[#d4d0c8] p-1 text-sm text-black">
+            <span className="flex-1 border-2 border-t-[#808080] border-r-white border-b-white border-l-[#808080] px-3 py-0.5">
+              {text("free.hint")}
+            </span>
+            <span
+              role="status"
+              className="min-w-36 border-2 border-t-[#808080] border-r-white border-b-white border-l-[#808080] px-3 py-0.5"
+            >
+              {text("typing.wpm")}: {wpm}
+            </span>
+          </div>
+        )}
       </div>
     </div>
   );
