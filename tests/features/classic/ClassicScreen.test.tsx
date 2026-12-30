@@ -1,10 +1,15 @@
 /** Tap to type on the app board (spec 0016): board taps drive the session. */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ClassicScreen } from "../../../src/features/classic/ClassicScreen";
+import { ENGLISH_CLASSIC_DRILL_LINES } from "../../../src/domain/englishClassicDrillLines";
 import type { StringKey } from "../../../src/i18n/keys";
 
 const text = (key: StringKey): string => key;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("ClassicScreen tap input", () => {
   it("types free text from board taps with no device keyboard path", () => {
@@ -221,10 +226,123 @@ describe("ClassicScreen tap input", () => {
         onStats={() => {}}
       />,
     );
+    // Home L1 now opens on "aaa …", so KeyS is the wrong tap and KeyA advances.
+    const typedBefore = screen.getByLabelText("typed").textContent;
+    expect(typedBefore).toBe("_");
     fireEvent.click(screen.getByRole("button", { name: "KeyS" }));
-    expect(screen.getByLabelText("typed").textContent).not.toContain("s");
+    expect(screen.getByLabelText("typed").textContent).toBe(typedBefore);
     fireEvent.click(screen.getByRole("button", { name: "KeyA" }));
-    expect(screen.getByLabelText("typed").textContent).toContain("a");
+    expect(screen.getByLabelText("typed").textContent).toBe("a_");
+  });
+
+  it("shows English source lines one at a time and returns to the previous line on backspace", () => {
+    const done: unknown[] = [];
+    render(
+      <ClassicScreen
+        screen="home"
+        level={1}
+        layout="qwerty"
+        text={text}
+        onDone={(attempt) => done.push(attempt)}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    const [first, second] = ENGLISH_CLASSIC_DRILL_LINES["cl-home-1-en"];
+    const reference = screen.getByLabelText("reference");
+    expect(reference.textContent).toBe(first);
+    // English lines wrap inside the prompt container while keeping spaces.
+    expect(reference.className).toContain("whitespace-pre-wrap");
+    expect(reference.className).toContain("wrap-break-word");
+    for (const key of first) fireEvent.keyDown(box, { key });
+    expect(screen.getByLabelText("reference").textContent).toBe(second);
+    // A run abandoned before line 43 is not saved.
+    expect(done).toHaveLength(0);
+    fireEvent.keyDown(box, { key: "d" });
+    expect(screen.getByLabelText("reference").textContent).toBe(second);
+    fireEvent.keyDown(box, { key: "Backspace", code: "Backspace" });
+    expect(screen.getByLabelText("reference").textContent).toBe(first);
+    expect(screen.getByLabelText("typed").textContent.replace("_", "")).toBe(first.slice(0, -1));
+  });
+
+  it("supports shifted English characters from the on screen keyboard", () => {
+    render(
+      <ClassicScreen
+        screen="all"
+        level={3}
+        layout="qwerty"
+        text={text}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "ShiftLeft" }));
+    fireEvent.click(screen.getByRole("button", { name: "KeyM" }));
+    expect(screen.getByLabelText("typed").textContent).toContain("M");
+    expect(screen.getByLabelText("reference").textContent).toBe(
+      "Mount Everest (8,849 m) Mount Everest",
+    );
+  });
+
+  it("restarts an incomplete English run without saving it", () => {
+    const done: unknown[] = [];
+    render(
+      <ClassicScreen
+        screen="home"
+        level={1}
+        layout="qwerty"
+        text={text}
+        onDone={(attempt) => done.push(attempt)}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    const first = ENGLISH_CLASSIC_DRILL_LINES["cl-home-1-en"][0];
+    fireEvent.keyDown(box, { key: first[0] });
+    expect(screen.getByLabelText("typed").textContent).not.toBe("_");
+    fireEvent.click(screen.getByRole("button", { name: "typing.restart" }));
+    expect(done).toHaveLength(0);
+    expect(screen.getByLabelText("reference").textContent).toBe(first);
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
+  });
+
+  it("saves once after all 43 English lines with cumulative accuracy and speed", () => {
+    let now = 0;
+    vi.spyOn(Date, "now").mockImplementation(() => {
+      now += 1000;
+      return now;
+    });
+    const done: Array<{ accuracy: number; wpm: number; lessonId: string }> = [];
+    render(
+      <ClassicScreen
+        screen="home"
+        level={1}
+        layout="qwerty"
+        text={text}
+        onDone={(attempt) =>
+          done.push({
+            accuracy: attempt.accuracy,
+            wpm: attempt.wpm,
+            lessonId: attempt.lessonId,
+          })
+        }
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    const lines = ENGLISH_CLASSIC_DRILL_LINES["cl-home-1-en"];
+    fireEvent.keyDown(box, { key: "x" });
+    for (const line of lines) {
+      for (const key of line) fireEvent.keyDown(box, { key });
+    }
+
+    expect(done).toHaveLength(1);
+    const attempt = done[0];
+    expect(attempt.lessonId).toBe("cl-home-1-en");
+    expect(attempt.accuracy).toBe(99.9);
+    expect(attempt.wpm).toBeGreaterThan(0);
+    expect(screen.getByLabelText("reference").textContent).toBe(lines[0]);
+    expect(screen.getByLabelText("typed").textContent).toBe("_");
   });
 
   it("lights the pre-posed i-matra key, then its consonant, for सि", () => {
@@ -459,8 +577,10 @@ describe("ClassicScreen All review rows (spec 0019)", () => {
       />,
     );
     expect(screen.getByRole("textbox").getAttribute("aria-label")).toBe("All L1");
-    expect(screen.getByLabelText("reference").textContent).toContain("qqq");
-    expect(screen.getByRole("button", { name: "KeyQ" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByLabelText("reference").textContent).toBe(
+      ENGLISH_CLASSIC_DRILL_LINES["cl-all-1-en"][0],
+    );
+    expect(screen.getByRole("button", { name: "KeyP" }).getAttribute("aria-current")).toBe("true");
   });
 
   it("shows the cross row All L2 prompt in Traditional (covers AC-4, AC-5)", () => {
@@ -489,7 +609,7 @@ describe("ClassicScreen All review rows (spec 0019)", () => {
         onStats={() => {}}
       />,
     );
-    expect(screen.getByRole("button", { name: "KeyT" }).getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("button", { name: "KeyM" }).getAttribute("aria-current")).toBe("true");
     expect(container.querySelectorAll('[aria-current="true"]')).toHaveLength(2);
   });
 });

@@ -9,9 +9,11 @@
 
 **Superseded in part (2026-09-21)**: the All level 1 and 2 content in this spec (the All branches of AC-1, AC-2 and AC-4, and the All rows in the group tables) is replaced by spec 0019. The rest of this spec stands.
 
+**Superseded in part (2026-12-28)**: The English content rules and English generator requirements in this spec are historical and replaced by [spec 0025](0025-english-classic-drill-lines.md). English classic drills now use 43 source-authored lines per lesson. This spec continues to govern the Traditional drill rules and the remaining generator validation requirements.
+
 ## Summary
 
-The classic drill prompts in `src/domain/classicDrills.ts` are long hand written strings. This spec replaces them with a small generator. English rows are built from the physical key set of each screen (Home, Top, Bottom, All) plus a rule per level. Traditional rows stay as explicit token groups with a repeat count. Row ids and order do not change, so saved progress keeps working.
+The classic drill prompts in `src/domain/classicDrills.ts` originally used repeated strings. This spec replaced them with a generator for English rows and compact token groups for Traditional rows. The English generator has since been replaced by exact source-authored line data under spec 0025. Traditional rows remain explicit token groups with a repeat count. Row ids and order do not change, so saved progress keeps working.
 
 A group is emitted `repeat` times. A group holds one or more space separated tokens. Level 1 groups hold two tokens (the two tripled pair members). Level 2, row local Level 3, and Traditional groups hold one token. All L3 English and All L3 Traditional groups hold one review sentence each (many tokens).
 

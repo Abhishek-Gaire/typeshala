@@ -5,6 +5,10 @@ import type { LayoutId, Lesson, NewAttempt } from "../../domain/datastore";
 import type { StringKey } from "../../i18n/keys";
 import { ALL_CLASSIC_DRILLS } from "../../domain/classicDrills";
 import {
+  ENGLISH_CLASSIC_DRILL_LINES,
+  isEnglishClassicDrillId,
+} from "../../domain/englishClassicDrillLines";
+import {
   codeForChar,
   codeForNextUnit,
   lessonsForClassic,
@@ -222,7 +226,15 @@ export function ClassicScreen({
     return hit ?? { id: "empty", layout, title: "empty", prompt: "", order: 0 };
   }, [screen, level, layout, drillPrompt]);
 
-  const english = useTypingSession(lesson.layout === "qwerty" ? lesson.prompt : "", true);
+  const englishLines =
+    lesson.layout === "qwerty" && isEnglishClassicDrillId(lesson.id)
+      ? ENGLISH_CLASSIC_DRILL_LINES[lesson.id]
+      : undefined;
+  const prompt = useMemo(
+    () => englishLines?.join("") ?? lesson.prompt,
+    [englishLines, lesson.prompt],
+  );
+  const english = useTypingSession(lesson.layout === "qwerty" ? prompt : "", true);
   const traditional = useTraditionalSession(
     lesson.layout === "traditional" ? lesson.prompt : "",
     true,
@@ -236,13 +248,13 @@ export function ClassicScreen({
       : lesson.layout === "romanized"
         ? romanized
         : english;
-  const units = useMemo(() => splitUnits(lesson.prompt), [lesson.prompt]);
+  const units = useMemo(() => splitUnits(prompt), [prompt]);
   const doneUnits: string[] = session.units ?? session.typed.split("");
   const next: string = doneUnits.length < units.length ? units[doneUnits.length] : "";
 
   /** Single line paging (spec 0014). Page follows the cursor, so forward
    * typing advances, backspace returns, and restart resets to page 1. */
-  const tokens = useMemo(() => tokensForPrompt(lesson.prompt), [lesson.prompt]);
+  const tokens = useMemo(() => tokensForPrompt(prompt), [prompt]);
   const pages = useMemo(() => chunkGroupsForPages(tokens, PROMPT_PAGE_SIZE), [tokens]);
   const starts = useMemo(
     () => pageStartCursors(pages, (token) => splitUnits(token).length),
@@ -252,14 +264,34 @@ export function ClassicScreen({
   const activePage = pages.length === 0 ? 0 : pageIndexForCursor(starts, doneUnits.length);
   const pageStart = starts[activePage] ?? 0;
   const pageEnd = activePage + 1 < starts.length ? starts[activePage + 1] : units.length;
-  const pageUnits = units.slice(pageStart, pageEnd);
-  const pageTyped = doneUnits.slice(pageStart, pageEnd);
+  const lineEnds = useMemo(() => {
+    let cursor = 0;
+    return englishLines?.map((line) => (cursor += line.length)) ?? [];
+  }, [englishLines]);
+  const selectedLine = englishLines?.findIndex((_, i) => doneUnits.length < (lineEnds[i] ?? 0));
+  const activeLine =
+    selectedLine === undefined || selectedLine < 0
+      ? Math.max((englishLines?.length ?? 1) - 1, 0)
+      : selectedLine;
+  const lineStart = activeLine === 0 ? 0 : (lineEnds[activeLine - 1] ?? 0);
+  const lineEnd = lineEnds[activeLine] ?? units.length;
+  const pageUnits =
+    englishLines === undefined
+      ? units.slice(pageStart, pageEnd)
+      : (englishLines[activeLine] ?? "").split("");
+  const pageTyped =
+    englishLines === undefined
+      ? doneUnits.slice(pageStart, pageEnd)
+      : doneUnits.slice(lineStart, lineEnd);
+  const promptPageIndex = englishLines === undefined ? activePage : activeLine;
+  const promptPageTotal = englishLines === undefined ? pageTotal : englishLines.length;
 
   const saved = useRef(false);
   const startMs = useRef(Date.now());
   useEffect(() => {
     saved.current = false;
     startMs.current = Date.now();
+    setTouchShift(false);
     onActiveChange?.(false);
   }, [lesson.id, onActiveChange]);
   useEffect(() => {
@@ -290,6 +322,7 @@ export function ClassicScreen({
 
   const boxRef = useRef<HTMLDivElement>(null);
   const [press, setPress] = useState<KeyPress | null>(null);
+  const [touchShift, setTouchShift] = useState(false);
   useEffect(() => {
     boxRef.current?.focus();
   }, [lesson.id]);
@@ -341,6 +374,7 @@ export function ClassicScreen({
     } else if (e.key.length === 1) {
       onActiveChange?.(true);
       e.preventDefault();
+      setTouchShift(false);
       onActiveChange?.(true);
       const expectedCode = expectedKeyCode();
       const hitCode = e.code !== "" ? e.code : expectedCode;
@@ -357,7 +391,9 @@ export function ClassicScreen({
    * device keyboard never needs to open. A tap carries its physical code, so
    * correctness marking matches the physical path exactly. */
   function onTapKey(key: ClassicKey) {
-    if (key.code === "Backspace") {
+    if (layout === "qwerty" && (key.code === "ShiftLeft" || key.code === "ShiftRight")) {
+      setTouchShift(true);
+    } else if (key.code === "Backspace") {
       setPress((p) => ({ code: "Backspace", correct: false, n: (p?.n ?? 0) + 1 }));
       session.backspace();
     } else if (key.kind === "char" || key.kind === "space") {
@@ -368,7 +404,14 @@ export function ClassicScreen({
         correct: expectedCode !== "" && key.code === expectedCode,
         n: (p?.n ?? 0) + 1,
       }));
-      session.typeChar(key.kind === "space" ? " " : key.base);
+      const char =
+        key.kind === "space"
+          ? " "
+          : layout === "qwerty" && touchShift
+            ? (key.shifted ?? key.base)
+            : key.base;
+      setTouchShift(false);
+      session.typeChar(char);
     }
     boxRef.current?.focus();
   }
@@ -377,6 +420,7 @@ export function ClassicScreen({
     english.reset();
     traditional.reset();
     romanized.reset();
+    setTouchShift(false);
     saved.current = false;
     startMs.current = Date.now();
     onActiveChange?.(false);
@@ -457,8 +501,9 @@ export function ClassicScreen({
                   ? romanized.pending
                   : undefined
             }
-            pageIndex={activePage}
-            pageTotal={pageTotal}
+            pageIndex={promptPageIndex}
+            pageTotal={promptPageTotal}
+            wrap={englishLines !== undefined}
           />
         </div>
         <ClassicKeyboard
