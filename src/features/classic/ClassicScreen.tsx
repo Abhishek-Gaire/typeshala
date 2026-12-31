@@ -31,6 +31,7 @@ import { useTypingSession } from "../typing/useTypingSession";
 import { useTraditionalSession } from "../typing/useTraditionalSession";
 import { useRomanizedSession } from "../typing/useRomanizedSession";
 import { isAndroid } from "../../infrastructure/platform";
+import { playWrongKeySound } from "../../infrastructure/errorSound";
 
 /** Touch taps must not move focus into the practice box: on Android a touch
  * driven focus summons the device keyboard, which the app board replaces
@@ -251,6 +252,7 @@ export function ClassicScreen({
   layout,
   profileId,
   text,
+  sound = true,
   onDone,
   onStats,
   onActiveChange,
@@ -260,6 +262,8 @@ export function ClassicScreen({
   layout: LayoutId;
   profileId?: string;
   text: (key: StringKey) => string;
+  /** Play the wrong-key sound when a drill key is wrong (issue #23). */
+  sound?: boolean;
   onDone: (attempt: NewAttempt, lesson: Lesson) => void;
   onStats: (wpm: number) => void;
   onActiveChange?: (active: boolean) => void;
@@ -433,9 +437,11 @@ export function ClassicScreen({
       onActiveChange?.(true);
       const expectedCode = expectedKeyCode();
       const hitCode = e.code !== "" ? e.code : expectedCode;
+      const correct = expectedCode !== "" && hitCode === expectedCode;
+      if (sound && !correct) playWrongKeySound();
       setPress((p) => ({
         code: hitCode,
-        correct: expectedCode !== "" && hitCode === expectedCode,
+        correct,
         n: (p?.n ?? 0) + 1,
       }));
       session.typeChar(e.key);
@@ -454,9 +460,11 @@ export function ClassicScreen({
     } else if (key.kind === "char" || key.kind === "space") {
       onActiveChange?.(true);
       const expectedCode = expectedKeyCode();
+      const correct = expectedCode !== "" && key.code === expectedCode;
+      if (sound && !correct) playWrongKeySound();
       setPress((p) => ({
         code: key.code,
-        correct: expectedCode !== "" && key.code === expectedCode,
+        correct,
         n: (p?.n ?? 0) + 1,
       }));
       const char =

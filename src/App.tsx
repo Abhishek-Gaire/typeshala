@@ -312,6 +312,7 @@ export default function App() {
               layout={layout}
               profileId={profileState.activeProfileId}
               text={ui.text}
+              sound={ui.sound}
               onActiveChange={setActiveLesson}
               onDone={(attempt) => {
                 void handleDone(attempt);
