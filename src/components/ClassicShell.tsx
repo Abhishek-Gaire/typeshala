@@ -221,6 +221,7 @@ export function ClassicShell({
               className="text-black"
             />
             <p className="mt-1 text-sm text-black">{text("about.body")}</p>
+            <p className="mt-1 text-sm text-black">{text("about.platforms")}</p>
             <button
               type="button"
               autoFocus

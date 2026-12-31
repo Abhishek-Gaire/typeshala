@@ -140,7 +140,10 @@ export function SettingsView(props: SettingsViewProps) {
       </Group>
       <Group label={text("settings.about")}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--color-chrome) pt-3">
-          <VersionLine version={props.version} versionState={props.versionState} text={text} />
+          <div>
+            <VersionLine version={props.version} versionState={props.versionState} text={text} />
+            <p className="mt-1 text-sm">{text("about.platforms")}</p>
+          </div>
           <button
             type="button"
             onClick={props.onGetUpdates}

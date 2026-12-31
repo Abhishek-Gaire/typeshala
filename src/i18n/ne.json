@@ -85,6 +85,7 @@
   "menu.close": "बन्द गर्नुहोस्",
   "about.title": "Typeshala बारे",
   "about.body": "स्तर 1 मा दोहोरिएका एकाइ हुन्छन्; स्तर 2 र 3 मा लगातार दोहोरिन पाइँदैन। खुला प्रयास कहिल्यै बचत हुँदैन।",
+  "about.platforms": "Windows, macOS, Linux, र Android का लागि उपलब्ध।",
   "about.version": "संस्करण",
   "about.versionUnavailable": "अज्ञात",
   "free.hint": "खुला टाइप गर्नुहोस्। केही बचत हुँदैन।",
