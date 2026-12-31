@@ -103,8 +103,24 @@ export function classicRowsFor(_layout: LayoutId): ClassicKey[][] {
   );
 }
 
-/** Glyph label for one key in a layout. Traditional uses the Preeti map inverse. */
-export function glyphForKey(key: ClassicKey, layout: LayoutId): { main: string; alt?: string } {
+/**
+ * Glyph label for one key in a layout. Traditional uses the Preeti map
+ * inverse. For QWERTY/Romanized the letter main stays the lowercase
+ * unshifted base so the keycap matches the prompt (issue #21); the shifted
+ * uppercase twin is not repeated as an alt, while digits and punctuation
+ * still expose their shifted symbol as the small sub-label.
+ *
+ * `dueChar` is the prompt unit currently due. When this exact key produces it
+ * through Shift (an English capital or a shifted symbol such as ")", "(" or
+ * "{"), the target cap mirrors that due character as its main glyph. It must be
+ * the prompt unit, never a raw Preeti sequence key: Traditional sequences use
+ * uppercase raw keys (e.g. D for म्) whose caps must stay Devanagari.
+ */
+export function glyphForKey(
+  key: ClassicKey,
+  layout: LayoutId,
+  dueChar?: string,
+): { main: string; alt?: string } {
   if (key.kind !== "char") return { main: "" };
   if (layout === "traditional") {
     const main = PREETI_MAP[key.base] ?? "";
@@ -112,15 +128,24 @@ export function glyphForKey(key: ClassicKey, layout: LayoutId): { main: string; 
     return { main, alt: alt === main ? undefined : alt };
   }
   const main = key.base.length === 1 ? key.base : "";
-  return {
-    main: /[a-z]/i.test(main) ? main.toUpperCase() : main,
-    alt:
-      key.shifted !== undefined &&
-      key.shifted.length === 1 &&
-      key.shifted !== key.base.toUpperCase()
-        ? key.shifted
-        : undefined,
-  };
+  const alt =
+    key.shifted !== undefined && key.shifted.length === 1 && key.shifted !== key.base.toUpperCase()
+      ? key.shifted
+      : undefined;
+  // Target glyph mirror: the one key whose shifted label is the due character
+  // (an English capital or a shifted symbol such as ")", "(" or "{") shows that
+  // exact character as its main glyph while it is the target, so the lit cap
+  // matches the prompt instead of showing the unshifted base large. Every other
+  // key keeps its resting base + shifted sub-label.
+  if (
+    dueChar !== undefined &&
+    key.shifted !== undefined &&
+    key.shifted !== key.base &&
+    key.shifted === dueChar
+  ) {
+    return { main: dueChar };
+  }
+  return { main, alt };
 }
 
 /** True when typing this char needs Shift held (shifted label, e.g. "D" for म्, "T" for "T"). */
@@ -136,48 +161,16 @@ export function shiftNeededForChar(char: string): boolean {
   return false;
 }
 
-/** Physical codes typed by the left hand (right Shift serves them). */
-const LEFT_HAND_CODES = new Set([
-  "Backquote",
-  "Digit1",
-  "Digit2",
-  "Digit3",
-  "Digit4",
-  "Digit5",
-  "Tab",
-  "KeyQ",
-  "KeyW",
-  "KeyE",
-  "KeyR",
-  "KeyT",
-  "CapsLock",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "KeyF",
-  "KeyG",
-  "ShiftLeft",
-  "KeyZ",
-  "KeyX",
-  "KeyC",
-  "KeyV",
-  "KeyB",
-]);
-
 /**
- * Opposite hand Shift for a lit key code, so the board teaches real
- * touch typing (left hand key glows with right Shift). Empty when the
- * code is not a one hand char key.
+ * Both physical Shift codes. Either Shift types a shifted character, so the
+ * board lights both whenever Shift is required (issue #22). The earlier
+ * opposite-hand-only glow made the unlit same-side Shift read as wrong.
  */
-export function oppositeShiftForCode(code: string): string {
-  if (code === "" || code === "Space" || code === "Backspace") return "";
-  for (const row of ROWS) {
-    for (const k of row) {
-      if (k.code !== code || k.kind !== "char") continue;
-      return LEFT_HAND_CODES.has(code) ? "ShiftRight" : "ShiftLeft";
-    }
-  }
-  return "";
+export const SHIFT_KEY_CODES = ["ShiftLeft", "ShiftRight"] as const;
+
+/** Shift keys to light for the next raw key: both hands when Shift is required. */
+export function shiftCodesForChar(char: string): readonly string[] {
+  return shiftNeededForChar(char) ? SHIFT_KEY_CODES : [];
 }
 /** Old level names map to classic drill categories. Unknown maps to all. */
 export function mapLevelToCategory(level?: string): ClassicCategory {
@@ -255,6 +248,9 @@ export function codeForNextUnit(next: string, layout: LayoutId): string {
     for (const k of row) {
       if (k.kind !== "char") continue;
       if (k.base.toLowerCase() === lower) return k.code;
+      // Shifted symbols (")" on Digit0, "{" on BracketLeft, ":" on Semicolon)
+      // never match a lowercased base, so match the shifted label too.
+      if (k.shifted === next) return k.code;
     }
   }
   return "";

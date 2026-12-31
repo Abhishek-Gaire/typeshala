@@ -21,7 +21,7 @@ export function ClassicKeyboard({
   layout,
   next,
   litCode,
-  shiftCode,
+  shiftCodes,
   wrongKey,
   sequenceCodes = [],
   sequenceText,
@@ -32,8 +32,8 @@ export function ClassicKeyboard({
   next: string;
   /** Physical key to light instead of deriving it from `next`, for multi-key units. */
   litCode?: string;
-  /** Opposite hand Shift to light with the lit key, empty when Shift is not needed. */
-  shiftCode?: string;
+  /** Shift keys to light with the lit target; both hands when Shift is needed (issue #22). */
+  shiftCodes?: readonly string[];
   wrongKey?: string | null;
   /** Key codes still to press for a multi-key char, current key first. */
   sequenceCodes?: string[];
@@ -51,7 +51,6 @@ export function ClassicKeyboard({
   const rows = classicRowsFor(layout);
   const android = isAndroid();
   const lit = litCode ?? (next === "" ? "" : codeForNextUnit(next, layout));
-  const shiftLit = shiftCode ?? "";
   const wrong =
     wrongKey === null || wrongKey === undefined || wrongKey === ""
       ? ""
@@ -73,10 +72,10 @@ export function ClassicKeyboard({
             className={`flex min-h-0 flex-1 last:mb-0 ${android ? "mb-0.5 gap-0.5" : "mb-1 gap-1"}`}
           >
             {row.map((key) => {
-              const active = key.code === lit || (shiftLit !== "" && key.code === shiftLit);
+              const active = key.code === lit || (shiftCodes?.includes(key.code) ?? false);
               const missed = key.code !== "" && key.code === wrong && !active;
               const pressed = press !== null && press !== undefined && key.code === press.code;
-              const glyph = glyphForKey(key, layout);
+              const glyph = glyphForKey(key, layout, next);
               const steps =
                 sequenceCodes.length > 1
                   ? sequenceCodes.flatMap((c, n) => (c === key.code ? [n + 1] : []))

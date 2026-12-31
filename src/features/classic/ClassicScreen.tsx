@@ -12,8 +12,7 @@ import {
   codeForChar,
   codeForNextUnit,
   lessonsForClassic,
-  oppositeShiftForCode,
-  shiftNeededForChar,
+  shiftCodesForChar,
 } from "../../domain/classicLayout";
 import {
   PROMPT_PAGE_SIZE,
@@ -419,8 +418,8 @@ export function ClassicScreen({
 
   const litCode = expectedKeyCode();
   const pressChar = nextPressChar();
-  const shiftCode =
-    pressChar !== "" && shiftNeededForChar(pressChar) ? oppositeShiftForCode(litCode) : "";
+  // Both Shift keys glow for any shifted raw key (issue #22).
+  const shiftCodes = shiftCodesForChar(pressChar);
 
   function onKey(e: React.KeyboardEvent) {
     if (e.key === "Backspace") {
@@ -572,7 +571,7 @@ export function ClassicScreen({
           layout={layout}
           next={next}
           litCode={unitSession === null ? undefined : litCode}
-          shiftCode={shiftCode === "" ? undefined : shiftCode}
+          shiftCodes={shiftCodes.length > 0 ? shiftCodes : undefined}
           wrongKey={session.wrongKey}
           sequenceCodes={unitSession?.sequenceHint.split("").map((ch) => codeForChar(ch, layout))}
           sequenceText={unitSession?.sequenceHint.split("").join(" ")}
