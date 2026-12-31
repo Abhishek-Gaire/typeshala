@@ -57,6 +57,14 @@ describe("classic shell menus", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("About closes on Escape", () => {
+    renderShell();
+    fireEvent.click(screen.getByRole("button", { name: "menu.help" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "menu.about" }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "menu.close" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("About shows the fallback when the version read failed (spec 0023 AC-6)", () => {
     renderShell({ version: null, versionState: "failed" });
     fireEvent.click(screen.getByRole("button", { name: "menu.help" }));
