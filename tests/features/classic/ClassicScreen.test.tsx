@@ -3,11 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ClassicScreen } from "../../../src/features/classic/ClassicScreen";
 import { ENGLISH_CLASSIC_DRILL_LINES } from "../../../src/domain/englishClassicDrillLines";
-import { playWrongKeySound } from "../../../src/infrastructure/errorSound";
+import { playCorrectKeySound, playWrongKeySound } from "../../../src/infrastructure/sound";
 import type { StringKey } from "../../../src/i18n/keys";
 
-vi.mock("../../../src/infrastructure/errorSound", () => ({
+vi.mock("../../../src/infrastructure/sound", () => ({
   playWrongKeySound: vi.fn(),
+  playCorrectKeySound: vi.fn(),
 }));
 
 const text = (key: StringKey): string => key;
@@ -694,5 +695,93 @@ describe("ClassicScreen wrong-key sound (issue #23)", () => {
     fireEvent.click(screen.getByRole("button", { name: "KeyS" }));
     fireEvent.keyDown(box, { key: "Backspace", code: "Backspace" });
     expect(playWrongKeySound).not.toHaveBeenCalled();
+  });
+});
+
+describe("ClassicScreen correct-key click sound (issue #37)", () => {
+  it("plays on a correct physical key and a correct on-screen tap, once each", () => {
+    render(
+      <ClassicScreen
+        screen="home"
+        level={1}
+        layout="qwerty"
+        text={text}
+        sound={true}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    // Home L1 opens on "aaa …", so KeyA is correct.
+    fireEvent.keyDown(box, { key: "a", code: "KeyA" });
+    expect(playCorrectKeySound).toHaveBeenCalledTimes(1);
+    expect(playWrongKeySound).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "KeyA" }));
+    expect(playCorrectKeySound).toHaveBeenCalledTimes(2);
+    expect(playWrongKeySound).not.toHaveBeenCalled();
+  });
+
+  it("does not play on a wrong key or Backspace, and wrong key keeps only the error beep", () => {
+    render(
+      <ClassicScreen
+        screen="home"
+        level={1}
+        layout="qwerty"
+        text={text}
+        sound={true}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    // Wrong physical key, wrong tap, then Backspace: no click sound.
+    fireEvent.keyDown(box, { key: "s", code: "KeyS" });
+    fireEvent.click(screen.getByRole("button", { name: "KeyS" }));
+    fireEvent.keyDown(box, { key: "Backspace", code: "Backspace" });
+    expect(playCorrectKeySound).not.toHaveBeenCalled();
+    expect(playWrongKeySound).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not play when sound is off (correct physical and tap)", () => {
+    render(
+      <ClassicScreen
+        screen="home"
+        level={1}
+        layout="qwerty"
+        text={text}
+        sound={false}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    fireEvent.keyDown(box, { key: "a", code: "KeyA" });
+    fireEvent.click(screen.getByRole("button", { name: "KeyA" }));
+    expect(playCorrectKeySound).not.toHaveBeenCalled();
+    expect(playWrongKeySound).not.toHaveBeenCalled();
+  });
+
+  it("does not play in free typing mode", () => {
+    render(
+      <ClassicScreen
+        screen="free"
+        level={1}
+        layout="qwerty"
+        text={text}
+        sound={true}
+        onDone={() => {}}
+        onStats={() => {}}
+      />,
+    );
+    const box = screen.getByRole("textbox");
+    box.focus();
+    fireEvent.keyDown(box, { key: "a", code: "KeyA" });
+    fireEvent.click(screen.getByRole("button", { name: "KeyA" }));
+    fireEvent.keyDown(box, { key: "Backspace", code: "Backspace" });
+    expect(playCorrectKeySound).not.toHaveBeenCalled();
   });
 });
