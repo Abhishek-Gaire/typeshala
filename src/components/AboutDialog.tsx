@@ -63,6 +63,7 @@ export function AboutDialog({
             />
             <div className="flex flex-col items-start">
               <p className="text-2xl leading-tight font-bold">{text("splash.name")}</p>
+              <p className="text-sm">{text("about.createdBy")}</p>
               <VersionLine
                 version={version}
                 versionState={versionState}
@@ -75,6 +76,14 @@ export function AboutDialog({
           <p id="about-body" className={`${SUNKEN} bg-white p-3 text-sm leading-relaxed`}>
             {text("about.body")}
           </p>
+
+          <section className="border-t border-[#808080] pt-3 text-xs leading-relaxed">
+            <h3 className="font-bold">{text("about.originalTitle")}</h3>
+            <p>{text("about.originalCredit")}</p>
+            <p className="mt-1">{text("about.originalNote")}</p>
+          </section>
+
+          <p className="text-xs leading-relaxed">{text("about.license")}</p>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="min-w-40 flex-1 text-xs">{text("about.platforms")}</p>

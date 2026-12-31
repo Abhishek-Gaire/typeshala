@@ -53,6 +53,9 @@ describe("classic shell menus", () => {
     expect(screen.getByRole("dialog", { name: "about.title" })).toBeDefined();
     expect(screen.getByText(/1\.0\.2/)).toBeDefined();
     expect(screen.getByText("about.platforms")).toBeDefined();
+    expect(screen.getByText("about.createdBy")).toBeDefined();
+    expect(screen.getByText("about.originalCredit")).toBeDefined();
+    expect(screen.getByText("about.license")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "menu.close" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
