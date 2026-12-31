@@ -43,6 +43,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 30  | Desktop chrome enlargement and status bar  | Release 19  | done        |
 | 31  | User profiles                              | Release 20  | done        |
 | 32  | English classic drill lines                | Release 21  | done        |
+| 33  | Keypress click sound                       | Release 22  | done        |
 
 ## Foundations
 
@@ -476,6 +477,22 @@ Replace the 12 English classic prompts with 43 exact lines each, shown one line 
   - [x] Advance lines and save cumulative runs at the cycle boundary (AC-3, AC-4, AC-5)
   - [x] Keep Nepali behavior, responsive display, tests, and docs correct (AC-3, AC-7, AC-8)
 - [x] Verify it: `/check verify English classic drill lines`
+
+## Release 22: sound feedback
+
+### 33. Keypress click sound · done · from issue #37
+
+Play a soft click on correct key presses in classic drills so typing has a steady rhythm cue, while wrong keys keep the error beep and Sound off stays silent.
+**Done when:** a correct char or space press in a classic drill plays the soft click on both physical and tap paths when Sound is on, wrong keys still play only the error beep, and Backspace, free typing, and the game stay silent.
+
+- [x] Design it (spec): `/architect keypress click sound`
+      Spec [0026](../specs/0026-keypress-click-sound/index.md)
+- [x] Build it: `/develop keypress click sound`
+      Code in [src/infrastructure/sound.ts](../../src/infrastructure/sound.ts) and [src/features/classic/ClassicScreen.tsx](../../src/features/classic/ClassicScreen.tsx)
+  - [x] Add correct key click playback in the sound wrapper (AC-1, AC-5)
+  - [x] Wire click into classic drill key and tap handlers, keep wrong key and silence rules (AC-1, AC-2, AC-3, AC-4)
+  - [x] Cover click, silence, and both input paths in tests (AC-1, AC-2, AC-3, AC-4, AC-5)
+- [x] Verify it: `/check verify keypress click sound`
 
 ## Maintenance
 

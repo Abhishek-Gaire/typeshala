@@ -31,7 +31,7 @@ import { useTypingSession } from "../typing/useTypingSession";
 import { useTraditionalSession } from "../typing/useTraditionalSession";
 import { useRomanizedSession } from "../typing/useRomanizedSession";
 import { isAndroid } from "../../infrastructure/platform";
-import { playWrongKeySound } from "../../infrastructure/errorSound";
+import { playCorrectKeySound, playWrongKeySound } from "../../infrastructure/sound";
 
 /** Touch taps must not move focus into the practice box: on Android a touch
  * driven focus summons the device keyboard, which the app board replaces
@@ -204,7 +204,7 @@ function FreeView({
                 <p className="mb-2 text-sm text-black/60">{text("free.hint")}</p>
               )}
               <p
-                className={`text-left leading-tight font-medium tracking-wide break-words text-black ${android ? "min-h-0 text-[clamp(1rem,5.4vh,22px)]" : "min-h-16 text-[clamp(1rem,4vw,2.5rem)]"}`}
+                className={`text-left leading-tight font-medium tracking-wide wrap-break-word text-black ${android ? "min-h-0 text-[clamp(1rem,5.4vh,22px)]" : "min-h-16 text-[clamp(1rem,4vw,2.5rem)]"}`}
               >
                 {typed === "" ? " " : typed}
               </p>
@@ -262,7 +262,7 @@ export function ClassicScreen({
   layout: LayoutId;
   profileId?: string;
   text: (key: StringKey) => string;
-  /** Play the wrong-key sound when a drill key is wrong (issue #23). */
+  /** Play key sounds in drills: click on correct, beep on wrong (issues #23, #37). */
   sound?: boolean;
   onDone: (attempt: NewAttempt, lesson: Lesson) => void;
   onStats: (wpm: number) => void;
@@ -438,6 +438,7 @@ export function ClassicScreen({
       const expectedCode = expectedKeyCode();
       const hitCode = e.code !== "" ? e.code : expectedCode;
       const correct = expectedCode !== "" && hitCode === expectedCode;
+      if (sound && correct) playCorrectKeySound();
       if (sound && !correct) playWrongKeySound();
       setPress((p) => ({
         code: hitCode,
@@ -461,6 +462,7 @@ export function ClassicScreen({
       onActiveChange?.(true);
       const expectedCode = expectedKeyCode();
       const correct = expectedCode !== "" && key.code === expectedCode;
+      if (sound && correct) playCorrectKeySound();
       if (sound && !correct) playWrongKeySound();
       setPress((p) => ({
         code: key.code,

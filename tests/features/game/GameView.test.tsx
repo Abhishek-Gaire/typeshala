@@ -3,7 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { GameView } from "../../../src/features/game/GameView";
+import { playCorrectKeySound } from "../../../src/infrastructure/sound";
 import type { StringKey } from "../../../src/i18n/keys";
+
+vi.mock("../../../src/infrastructure/sound", () => ({
+  playCorrectKeySound: vi.fn(),
+  playWrongKeySound: vi.fn(),
+}));
 
 const text = (key: StringKey): string => key;
 const prompts = ["asdf jkl", "ask lass fall"];
@@ -73,6 +79,14 @@ describe("GameView", () => {
     expect(shown).toBeInTheDocument();
     await user.keyboard("asdf");
     expect(screen.getByRole("status")).toHaveTextContent("game.score: 10");
+  });
+
+  it("does not play the correct-key click sound (issue #37 AC-3)", async () => {
+    const user = userEvent.setup();
+    renderGame({ prompts: ["asdf"] });
+    await user.click(screen.getByRole("button", { name: "game.start" }));
+    await user.keyboard("asdf");
+    expect(playCorrectKeySound).not.toHaveBeenCalled();
   });
 
   it("every button has an accessible name and the start button takes focus (covers AC-5)", async () => {
