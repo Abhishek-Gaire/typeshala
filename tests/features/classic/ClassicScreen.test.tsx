@@ -1,6 +1,6 @@
 /** Tap to type on the app board (spec 0016): board taps drive the session. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ClassicScreen } from "../../../src/features/classic/ClassicScreen";
 import { ENGLISH_CLASSIC_DRILL_LINES } from "../../../src/domain/englishClassicDrillLines";
 import type { StringKey } from "../../../src/i18n/keys";
@@ -27,7 +27,8 @@ describe("ClassicScreen tap input", () => {
     fireEvent.click(screen.getByRole("button", { name: "KeyI" }));
     expect(screen.getByText("hi")).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "Backspace" }));
-    expect(screen.getByText("h")).toBeDefined();
+    // Scope to the typed paragraph: the KeyH cap now prints lowercase "h" too (issue #21).
+    expect(screen.getByText("h", { selector: "p" })).toBeDefined();
   });
 
   it("shows Devanagari in free typing on the Traditional layout (issue #9)", () => {
@@ -208,7 +209,8 @@ describe("ClassicScreen tap input", () => {
     let box = screen.getByRole("textbox");
     box.focus();
     fireEvent.keyDown(box, { key: "m", code: "KeyM" });
-    expect(screen.getByText("m")).toBeDefined();
+    // Scope to the typed paragraph: the KeyM cap now prints lowercase "m" too (issue #21).
+    expect(screen.getByText("m", { selector: "p" })).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: "free.drill" }));
     box = screen.getByRole("textbox");
     fireEvent.keyDown(box, { key: "m", code: "KeyM" });
@@ -598,7 +600,7 @@ describe("ClassicScreen All review rows (spec 0019)", () => {
     expect(screen.getByLabelText("reference").textContent).toContain("बसित्र");
   });
 
-  it("lights the opposite hand Shift with a capital prompt head", () => {
+  it("lights both Shift keys with a capital prompt head (issue #22)", () => {
     const { container } = render(
       <ClassicScreen
         screen="all"
@@ -610,6 +612,14 @@ describe("ClassicScreen All review rows (spec 0019)", () => {
       />,
     );
     expect(screen.getByRole("button", { name: "KeyM" }).getAttribute("aria-current")).toBe("true");
-    expect(container.querySelectorAll('[aria-current="true"]')).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "ShiftLeft" }).getAttribute("aria-current")).toBe(
+      "true",
+    );
+    expect(screen.getByRole("button", { name: "ShiftRight" }).getAttribute("aria-current")).toBe(
+      "true",
+    );
+    expect(container.querySelectorAll('[aria-current="true"]')).toHaveLength(3);
+    // The lit target cap mirrors the prompt's uppercase M (issue #21 follow-up).
+    expect(within(screen.getByRole("button", { name: "KeyM" })).getByText("M")).toBeDefined();
   });
 });

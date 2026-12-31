@@ -4,14 +4,55 @@ import {
   classicRowsFor,
   codeForNextUnit,
   drillPassesDifficulty,
+  glyphForKey,
   hasConsecutiveRepeat,
   lessonsForClassic,
   mapLevelToCategory,
-  oppositeShiftForCode,
+  shiftCodesForChar,
   shiftNeededForChar,
+  type ClassicKey,
 } from "../../src/domain/classicLayout";
+import type { LayoutId } from "../../src/domain/datastore";
 import { ALL_CLASSIC_DRILLS, lintClassicDrills } from "../../src/domain/classicDrills";
 import { splitUnits } from "../../src/domain/preeti";
+
+/** Find one physical key in the shared five row geometry. */
+function keyFor(layout: LayoutId, code: string): ClassicKey {
+  const key = classicRowsFor(layout)
+    .flat()
+    .find((k) => k.code === code);
+  if (key === undefined) throw new Error(`missing key ${code} for ${layout}`);
+  return key;
+}
+
+const LETTER_KEY_CODES = [
+  "KeyQ",
+  "KeyW",
+  "KeyE",
+  "KeyR",
+  "KeyT",
+  "KeyY",
+  "KeyU",
+  "KeyI",
+  "KeyO",
+  "KeyP",
+  "KeyA",
+  "KeyS",
+  "KeyD",
+  "KeyF",
+  "KeyG",
+  "KeyH",
+  "KeyJ",
+  "KeyK",
+  "KeyL",
+  "KeyZ",
+  "KeyX",
+  "KeyC",
+  "KeyV",
+  "KeyB",
+  "KeyN",
+  "KeyM",
+];
 
 describe("difficulty validator", () => {
   it("allows the मम पप pair drill at L1 and forbids repeats at L2", () => {
@@ -95,13 +136,15 @@ describe("shift hint", () => {
     expect(shiftNeededForChar("")).toBe(false);
   });
 
-  it("picks the opposite hand Shift for a lit key", () => {
-    expect(oppositeShiftForCode("KeyD")).toBe("ShiftRight");
-    expect(oppositeShiftForCode("KeyL")).toBe("ShiftLeft");
-    expect(oppositeShiftForCode("Semicolon")).toBe("ShiftLeft");
-    expect(oppositeShiftForCode("Space")).toBe("");
-    expect(oppositeShiftForCode("")).toBe("");
-    expect(oppositeShiftForCode("Nope")).toBe("");
+  it("lights both Shift keys for a shifted char and none for an unshifted one (issue #22)", () => {
+    expect(shiftCodesForChar("M")).toEqual(["ShiftLeft", "ShiftRight"]);
+    expect(shiftCodesForChar(")")).toEqual(["ShiftLeft", "ShiftRight"]);
+    // A raw Preeti sequence key for a half form (Shift+D produces म्).
+    expect(shiftCodesForChar("D")).toEqual(["ShiftLeft", "ShiftRight"]);
+    expect(shiftCodesForChar("m")).toEqual([]);
+    expect(shiftCodesForChar(";")).toEqual([]);
+    expect(shiftCodesForChar(" ")).toEqual([]);
+    expect(shiftCodesForChar("")).toEqual([]);
   });
 });
 
@@ -146,5 +189,117 @@ describe("keyboard geometry", () => {
     expect(codeForNextUnit("ट", "romanized")).toBe("KeyT");
     expect(codeForNextUnit(" ", "romanized")).toBe("Space");
     expect(codeForNextUnit("क्ष", "romanized")).toBe("");
+  });
+
+  it("resolves shifted punctuation and brackets to their physical key", () => {
+    // Regression: shifted symbols returned "" so the target key and Shift never lit.
+    expect(codeForNextUnit(")", "qwerty")).toBe("Digit0");
+    expect(codeForNextUnit("(", "qwerty")).toBe("Digit9");
+    expect(codeForNextUnit(":", "qwerty")).toBe("Semicolon");
+    expect(codeForNextUnit("?", "qwerty")).toBe("Slash");
+    expect(codeForNextUnit('"', "qwerty")).toBe("Quote");
+    expect(codeForNextUnit("{", "qwerty")).toBe("BracketLeft");
+    expect(codeForNextUnit("}", "qwerty")).toBe("BracketRight");
+    expect(codeForNextUnit("|", "qwerty")).toBe("Backslash");
+    expect(codeForNextUnit("_", "qwerty")).toBe("Minus");
+    // Capitals still resolve through the lowercase base.
+    expect(codeForNextUnit("E", "qwerty")).toBe("KeyE");
+  });
+});
+
+describe("keycap glyph casing (issue #21)", () => {
+  it("returns lowercase letter mains for qwerty and romanized", () => {
+    for (const layout of ["qwerty", "romanized"] as const) {
+      // Explicit acceptance example.
+      expect(glyphForKey(keyFor(layout, "KeyA"), layout).main).toBe("a");
+      for (const code of LETTER_KEY_CODES) {
+        const glyph = glyphForKey(keyFor(layout, code), layout);
+        expect(glyph.main, `${layout} ${code}`).toMatch(/^[a-z]$/);
+        // The uppercase twin is not repeated as a sub-label.
+        expect(glyph.alt, `${layout} ${code}`).toBeUndefined();
+      }
+    }
+  });
+
+  it("keeps shifted symbols as alt sub-labels on digits and punctuation", () => {
+    const cases: Array<{ code: string; main: string; alt: string }> = [
+      { code: "Backquote", main: "`", alt: "~" },
+      { code: "Digit1", main: "1", alt: "!" },
+      { code: "Digit9", main: "9", alt: "(" },
+      { code: "Digit0", main: "0", alt: ")" },
+      { code: "Minus", main: "-", alt: "_" },
+      { code: "Equal", main: "=", alt: "+" },
+      { code: "BracketLeft", main: "[", alt: "{" },
+      { code: "BracketRight", main: "]", alt: "}" },
+      { code: "Backslash", main: "\\", alt: "|" },
+      { code: "Semicolon", main: ";", alt: ":" },
+      { code: "Quote", main: "'", alt: '"' },
+      { code: "Comma", main: ",", alt: "<" },
+      { code: "Period", main: ".", alt: ">" },
+      { code: "Slash", main: "/", alt: "?" },
+    ];
+    for (const layout of ["qwerty", "romanized"] as const) {
+      for (const c of cases) {
+        const glyph = glyphForKey(keyFor(layout, c.code), layout);
+        expect(glyph.main, `${layout} ${c.code} main`).toBe(c.main);
+        expect(glyph.alt, `${layout} ${c.code} alt`).toBe(c.alt);
+      }
+    }
+  });
+
+  it("leaves traditional Preeti glyphs and their alt unchanged", () => {
+    // KeyD base "d" maps to म and shifted "D" to the half form म्.
+    const d = glyphForKey(keyFor("traditional", "KeyD"), "traditional");
+    expect(d.main).toBe("म");
+    expect(d.alt).toBe("म्");
+    // A key whose shifted glyph duplicates the main still drops the alt.
+    const rows = classicRowsFor("traditional");
+    for (const key of rows.flat()) {
+      if (key.kind !== "char") continue;
+      const glyph = glyphForKey(key, "traditional");
+      expect(glyph.main, key.code).not.toMatch(/[A-Z]/);
+      if (glyph.alt !== undefined) expect(glyph.alt, key.code).not.toBe(glyph.main);
+    }
+  });
+});
+
+describe("capital target keycap (issue #21 follow-up)", () => {
+  it("flips only the key that produces the due uppercase letter", () => {
+    const e = keyFor("qwerty", "KeyE");
+    expect(glyphForKey(e, "qwerty", "E")).toEqual({ main: "E" });
+    // Every other key keeps its lowercase label even while E is due.
+    expect(glyphForKey(keyFor("qwerty", "KeyA"), "qwerty", "E").main).toBe("a");
+    expect(glyphForKey(keyFor("qwerty", "KeyD"), "qwerty", "E").main).toBe("d");
+    // A lowercase due char never capitalizes the key.
+    expect(glyphForKey(e, "qwerty", "e")).toEqual({ main: "e" });
+  });
+
+  it("promotes a due shifted symbol to the main glyph but keeps resting sub-labels", () => {
+    const semi = keyFor("qwerty", "Semicolon");
+    // Resting label keeps ";" main with ":" as the small shifted sub-label.
+    expect(glyphForKey(semi, "qwerty")).toEqual({ main: ";", alt: ":" });
+    // While ":" is the target, the lit cap shows the exact due character.
+    expect(glyphForKey(semi, "qwerty", ":")).toEqual({ main: ":" });
+
+    const zero = keyFor("qwerty", "Digit0");
+    expect(glyphForKey(zero, "qwerty")).toEqual({ main: "0", alt: ")" });
+    expect(glyphForKey(zero, "qwerty", ")")).toEqual({ main: ")" });
+
+    // An unshifted due char keeps the ordinary base main + shifted alt.
+    expect(glyphForKey(semi, "qwerty", ";")).toEqual({ main: ";", alt: ":" });
+  });
+
+  it("never replaces a Traditional Devanagari glyph with a raw uppercase key", () => {
+    // A Traditional half form like म् is typed with raw Shift+D, but the
+    // prompt unit passed in is the Devanagari unit, not the raw "D".
+    const d = keyFor("traditional", "KeyD");
+    expect(glyphForKey(d, "traditional", "म्")).toEqual({ main: "म", alt: "म्" });
+    // Even a stray uppercase due char must not alter the Traditional branch.
+    expect(glyphForKey(d, "traditional", "D")).toEqual({ main: "म", alt: "म्" });
+  });
+
+  it("leaves Romanized Devanagari units lowercase on the physical cap", () => {
+    const k = keyFor("romanized", "KeyK");
+    expect(glyphForKey(k, "romanized", "क").main).toBe("k");
   });
 });
