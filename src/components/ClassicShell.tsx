@@ -253,13 +253,13 @@ export function ClassicShell({
             }}
             className={`flex flex-col items-center justify-center text-black ${
               android
-                ? "h-15 w-24 flex-none gap-1 px-1 py-0.5 text-xs"
+                ? "w-24 flex-none gap-0.5 px-1 py-0.5 text-sm"
                 : "min-h-22 min-w-30 flex-1 gap-1 px-3 py-2 text-sm"
             } ${screen === s.id ? `${SUNKEN} bg-[#d4d0c8] font-bold` : `${RAISED} bg-[#d4d0c8]`}`}
           >
             <span
               aria-hidden="true"
-              className={android ? "text-[26px] leading-none" : "text-5xl leading-none"}
+              className={android ? "text-[36px] leading-none" : "text-5xl leading-none"}
             >
               {s.icon}
             </span>
@@ -285,7 +285,7 @@ export function ClassicShell({
               }}
               className={`flex items-center gap-1 rounded-full border whitespace-nowrap text-black ${
                 android
-                  ? "px-5 py-px text-[11px] leading-none"
+                  ? "flex-1 px-5 py-px text-[11px] leading-none"
                   : "px-4 py-0.5 text-sm leading-tight"
               } ${level === l ? `${SUNKEN} bg-white font-bold` : `${RAISED} bg-[#d4d0c8]`}`}
             >
@@ -302,12 +302,12 @@ export function ClassicShell({
         <div
           className={`flex ${SUNKEN} bg-[#d4d0c8] ${
             android
-              ? "ml-auto flex-col items-start gap-1.5 px-1.5 py-0.5"
+              ? "ml-auto flex-col items-start gap-0.5 px-1.5 py-0.5"
               : "min-w-64 flex-col gap-1 px-3 py-1"
           }`}
         >
           <div
-            className={`flex ${android ? "gap-1 text-xl" : "gap-3 text-3xl"}`}
+            className={`flex ${android ? "gap-1 text-lg" : "gap-3 text-3xl"}`}
             role="group"
             aria-label="language"
           >
@@ -348,18 +348,18 @@ export function ClassicShell({
               {"\uD83C\uDDEC\uD83C\uDDE7"}
             </button>
           </div>
-          <div className={android ? "flex items-center gap-2" : "contents"}>
+          <div className={android ? "flex flex-col items-start gap-0.5" : "contents"}>
             <button
               type="button"
               disabled={profileManagerDisabled}
               title={profileManagerDisabled ? text("profile.activeLesson") : text("profile.manage")}
               onClick={() => onProfiles?.()}
-              className={`bg-[#d4d0c8] px-2 py-1 text-black ${RAISED} ${android ? "text-[10px]" : "text-sm"} disabled:opacity-50`}
+              className={`bg-[#d4d0c8] text-black ${RAISED} ${android ? "px-2 py-0.5 text-[10px]" : "px-2 py-1 text-sm"} disabled:opacity-50`}
             >
               {text("profile.manage")}: {profileName ?? name ?? ""}
             </button>
             <p
-              className={`whitespace-nowrap text-black ${android ? "text-[10px]" : "text-sm"}`}
+              className={`whitespace-nowrap text-black ${android ? "text-[10px] leading-none" : "text-sm"}`}
               aria-live="polite"
             >
               {text("classic.avgSpeed")}:{" "}

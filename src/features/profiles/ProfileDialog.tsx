@@ -97,28 +97,30 @@ export function ProfileDialog({
               key={profile.id}
               className="flex items-center gap-2 border border-[#808080] bg-white p-2"
             >
-              <input
-                type="radio"
-                name="active-profile"
-                checked={selectedId === profile.id}
-                onChange={() => {
-                  setSelectedId(profile.id);
-                }}
-              />
-              {mode === "manager" && renames.has(profile.id) ? (
+              <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2">
                 <input
-                  value={renames.get(profile.id) ?? ""}
-                  onChange={(event) => {
-                    const next = new Map(renames);
-                    next.set(profile.id, event.target.value);
-                    setRenames(next);
+                  type="radio"
+                  name="active-profile"
+                  checked={selectedId === profile.id}
+                  onChange={() => {
+                    setSelectedId(profile.id);
                   }}
-                  className="min-w-0 flex-1 border border-[#808080] px-2 py-1"
-                  aria-label={text("profile.name")}
                 />
-              ) : (
-                <span className="min-w-0 flex-1">{profile.name}</span>
-              )}
+                {mode === "manager" && renames.has(profile.id) ? (
+                  <input
+                    value={renames.get(profile.id) ?? ""}
+                    onChange={(event) => {
+                      const next = new Map(renames);
+                      next.set(profile.id, event.target.value);
+                      setRenames(next);
+                    }}
+                    className="min-w-0 flex-1 border border-[#808080] px-2 py-1"
+                    aria-label={text("profile.name")}
+                  />
+                ) : (
+                  <span className="min-w-0 flex-1">{profile.name}</span>
+                )}
+              </label>
               <span className="whitespace-nowrap text-sm">
                 {text("profile.average")}:{" "}
                 {averages[profile.id] == null

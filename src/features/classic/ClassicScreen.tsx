@@ -66,6 +66,7 @@ function FreeView({
   const startRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const typedScrollRef = useRef<HTMLDivElement>(null);
   const hasStarted = startRef.current !== null;
   const android = isAndroid();
 
@@ -92,6 +93,11 @@ function FreeView({
   useEffect(() => {
     onStats(wpm);
   }, [wpm, onStats]);
+  useEffect(() => {
+    if (!android) return;
+    const el = typedScrollRef.current;
+    if (el !== null) el.scrollTop = typed === "" ? 0 : el.scrollHeight;
+  }, [android, typed]);
   const last = typed.length > 0 ? typed.slice(-1) : "";
 
   function onKey(e: React.KeyboardEvent) {
@@ -146,11 +152,19 @@ function FreeView({
       <div
         className={
           android
-            ? "mx-auto flex w-full min-w-0 flex-1 flex-col px-2 pt-1"
+            ? "mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col px-2 pt-1"
             : "mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-6"
         }
       >
-        <div className="flex justify-end gap-2">
+        <div className={android ? "relative flex justify-end gap-2" : "flex justify-end gap-2"}>
+          {android && (
+            <p
+              role="status"
+              className="absolute top-1/2 left-0 -ml-1 -translate-y-1/2 bg-white px-1 text-sm text-black"
+            >
+              {text("typing.wpm")}: {wpm}
+            </p>
+          )}
           {typed.trim() !== "" && (
             <Button
               compact={android}
@@ -177,24 +191,24 @@ function FreeView({
           </Button>
         </div>
         <div
+          ref={typedScrollRef}
           className={
             android
-              ? "flex w-full min-w-0 flex-none items-end justify-safe-center overflow-hidden pb-0"
+              ? "min-h-0 w-full min-w-0 flex-1 overflow-x-hidden overflow-y-auto [touch-action:pan-y]"
               : "flex w-full min-w-0 flex-1 items-end justify-safe-center overflow-hidden pb-5"
           }
         >
-          <div className="mx-auto w-fit max-w-full min-w-0">
-            {android && <p className="mb-2 text-sm text-black/60">{text("free.hint")}</p>}
-            <p
-              className={`min-h-16 text-left leading-tight font-medium tracking-wide break-words text-black ${android ? "text-[clamp(1rem,7vh,2rem)]" : "text-[clamp(1rem,4vw,2.5rem)]"}`}
-            >
-              {typed === "" ? " " : typed}
-            </p>
-            {android && (
-              <p role="status" className="mt-2 text-sm text-black">
-                {text("typing.wpm")}: {wpm}
+          <div className={android ? "flex min-h-full flex-col justify-end" : "contents"}>
+            <div className="mx-auto w-fit max-w-full min-w-0">
+              {android && typed === "" && (
+                <p className="mb-2 text-sm text-black/60">{text("free.hint")}</p>
+              )}
+              <p
+                className={`text-left leading-tight font-medium tracking-wide break-words text-black ${android ? "min-h-0 text-[clamp(1rem,5.4vh,22px)]" : "min-h-16 text-[clamp(1rem,4vw,2.5rem)]"}`}
+              >
+                {typed === "" ? " " : typed}
               </p>
-            )}
+            </div>
           </div>
         </div>
         <ClassicKeyboard layout={layout} next={last} press={press} onTapKey={onTapKey} />
@@ -512,11 +526,17 @@ export function ClassicScreen({
       <div
         className={
           android
-            ? "mx-auto flex w-full min-w-0 flex-1 flex-col px-2 pt-1"
+            ? "relative mx-auto flex min-h-0 w-full min-w-0 flex-1 flex-col px-2 pt-1"
             : "mx-auto flex w-full min-w-0 flex-1 flex-col px-4 pt-6"
         }
       >
-        <div className="flex justify-end gap-2">
+        <div
+          className={
+            android
+              ? "absolute top-1 right-2 z-10 flex justify-end gap-2"
+              : "flex justify-end gap-2"
+          }
+        >
           {screen === "free" && (
             <Button compact={android} variant="quiet" onClick={stopDrilling}>
               {text("free.typing")}
@@ -529,7 +549,7 @@ export function ClassicScreen({
         <div
           className={
             android
-              ? "flex w-full min-w-0 flex-none items-end justify-safe-center overflow-hidden pb-0"
+              ? "flex min-h-0 w-full min-w-0 flex-1 items-end justify-safe-center overflow-hidden pb-0"
               : "flex w-full min-w-0 flex-1 items-end justify-safe-center overflow-hidden pb-5"
           }
         >

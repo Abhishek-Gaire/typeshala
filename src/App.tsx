@@ -102,7 +102,9 @@ export default function App() {
 
   // Splash (issue #7): animated on every launch, on every platform;
   // any key or pointer input skips it without reaching the screen below.
-  const splash = useSplash(ui.loaded, ignoreSplashEnd);
+  // Starts at mount (settings pre-warm behind it) instead of waiting for
+  // the settings load, so no blank screen precedes it.
+  const splash = useSplash(true, ignoreSplashEnd);
 
   async function handleDone(attempt: NewAttempt) {
     try {

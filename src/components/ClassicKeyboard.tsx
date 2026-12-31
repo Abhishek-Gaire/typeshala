@@ -62,7 +62,7 @@ export function ClassicKeyboard({
       <div
         className={
           android
-            ? "mx-auto mb-0 flex min-h-0 w-full max-w-full flex-1 flex-col justify-center overflow-hidden bg-[#d4d0c8] p-1"
+            ? "mx-auto mb-0 flex h-[207px] w-full max-w-full flex-none flex-col justify-center overflow-hidden bg-[#d4d0c8] p-1"
             : "mx-auto mt-auto mb-2.5 flex max-h-[55vh] min-h-[42.5vh] w-[75vw] max-w-full min-w-160 flex-col justify-center overflow-hidden bg-[#d4d0c8] p-2 shadow-lg"
         }
         aria-label="keyboard"
