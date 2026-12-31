@@ -10,7 +10,12 @@ import {
   TRADITIONAL_ALL_L2_TOKENS,
   TRADITIONAL_ALL_L3_SENTENCES,
 } from "../../src/domain/classicDrills";
-import { CLASSIC_KEYS, buildPrompt, ROMANIZED_ALL_L3_WORDS } from "../../src/domain/drillPattern";
+import {
+  CLASSIC_KEYS,
+  buildPrompt,
+  englishColumnHandViolations,
+  ROMANIZED_ALL_L3_WORDS,
+} from "../../src/domain/drillPattern";
 import { ENGLISH_CLASSIC_DRILL_LINES } from "../../src/domain/englishClassicDrillLines";
 import { tokensForPrompt } from "../../src/domain/promptPaging";
 import {
@@ -183,6 +188,34 @@ describe("bundled drill rows", () => {
     expect(ENGLISH_CLASSIC_DRILL_LINES["cl-home-3-en"]).toContain(
       '"gas" "has" "jag" "lag" "gas" "has"',
     );
+  });
+
+  it("alternates hands between distinct columns in English column drills", () => {
+    // A single vertical column (qaz) is the allowed finger drill, but chaining
+    // two different columns of the same hand (qaz -> wsx inside "qazwsx") is
+    // not. Prose lines do not segment into columns and are skipped.
+    const failures: string[] = [];
+    for (const [id, lines] of Object.entries(ENGLISH_CLASSIC_DRILL_LINES)) {
+      lines.forEach((line, lineIndex) => {
+        for (const v of englishColumnHandViolations(line)) {
+          failures.push(
+            `${id} line ${String(lineIndex + 1)}: ${v.from} -> ${v.to} (both ${v.hand})  ::  ${line}`,
+          );
+        }
+      });
+    }
+    expect(failures, failures.join("\n")).toEqual([]);
+  });
+
+  it("matches the column hand-rule examples from review", () => {
+    // One vertical column is the allowed single-finger drill.
+    expect(englishColumnHandViolations("qaz")).toEqual([]);
+    // Two different left columns chained in one token are rejected.
+    expect(englishColumnHandViolations("qazwsx")).toEqual([
+      { from: "qaz", to: "wsx", hand: "left" },
+    ]);
+    // Left/right alternating columns are accepted.
+    expect(englishColumnHandViolations("qazyhnwsxujm")).toEqual([]);
   });
 
   it("repeats every Traditional group 30 times at L1 and 10 times at L2/L3 (All L3 is sentences)", () => {

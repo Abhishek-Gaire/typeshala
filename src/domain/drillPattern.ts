@@ -138,6 +138,92 @@ export function romanizedGroups(category: ClassicCategory, difficulty: number): 
   throw new Error(`drill pattern: unsupported difficulty ${String(difficulty)}`);
 }
 
+/**
+ * English vertical touch-typing columns (top-home-bottom), optionally with
+ * the finger's number-row digit in front. Every char of a column is typed by
+ * one hand, so the column carries that hand. This is the same geometry the
+ * on-screen keyboard and the finger hint use.
+ */
+export type EnglishHand = "left" | "right";
+export interface EnglishColumn {
+  column: string;
+  hand: EnglishHand;
+}
+
+export const ENGLISH_COLUMNS: readonly EnglishColumn[] = [
+  // Left hand: pinky -> index, including the index's second (t/g/b, 5) column.
+  { column: "qaz", hand: "left" },
+  { column: "wsx", hand: "left" },
+  { column: "edc", hand: "left" },
+  { column: "rfv", hand: "left" },
+  { column: "tgb", hand: "left" },
+  { column: "1qaz", hand: "left" },
+  { column: "2wsx", hand: "left" },
+  { column: "3edc", hand: "left" },
+  { column: "4rfv", hand: "left" },
+  { column: "5tgb", hand: "left" },
+  // Right hand: index -> pinky, including the index's second (y/h/n, 6) column.
+  { column: "yhn", hand: "right" },
+  { column: "ujm", hand: "right" },
+  { column: "ik,", hand: "right" },
+  { column: "ol.", hand: "right" },
+  { column: "p;/", hand: "right" },
+  { column: "6yhn", hand: "right" },
+  { column: "7ujm", hand: "right" },
+  { column: "8ik,", hand: "right" },
+  { column: "9ol.", hand: "right" },
+  { column: "0p;/", hand: "right" },
+];
+
+const COLUMN_HAND = new Map<string, EnglishHand>(ENGLISH_COLUMNS.map((c) => [c.column, c.hand]));
+
+/**
+ * Split a column-pattern line into its vertical columns. Spaces are only
+ * grouping, so they are ignored. Returns null when the line is prose or any
+ * run is not a known column, which lets callers skip ordinary words.
+ */
+export function segmentEnglishColumns(line: string): string[] | null {
+  const text = line.replace(/ /g, "");
+  const columns: string[] = [];
+  let i = 0;
+  while (i < text.length) {
+    const isDigit = text.charAt(i) >= "0" && text.charAt(i) <= "9";
+    const length = isDigit ? 4 : 3;
+    const candidate = text.slice(i, i + length);
+    if (!COLUMN_HAND.has(candidate)) return null;
+    columns.push(candidate);
+    i += length;
+  }
+  return columns;
+}
+
+/**
+ * Same-hand column transitions in one English drill line. Repeating the same
+ * column back to back is the intended single-finger drill (e.g. "qaz qaz"), so
+ * consecutive duplicates collapse first. Moving between two DIFFERENT columns
+ * of the same hand (e.g. qaz -> wsx inside "qazwsx") is the rejected run.
+ */
+export function englishColumnHandViolations(
+  line: string,
+): Array<{ from: string; to: string; hand: EnglishHand }> {
+  const columns = segmentEnglishColumns(line);
+  if (columns === null) return [];
+  const distinct: string[] = [];
+  for (const column of columns) {
+    if (distinct[distinct.length - 1] !== column) distinct.push(column);
+  }
+  const violations: Array<{ from: string; to: string; hand: EnglishHand }> = [];
+  for (let i = 1; i < distinct.length; i++) {
+    const from = distinct[i - 1];
+    const to = distinct[i];
+    const hand = COLUMN_HAND.get(from);
+    if (hand !== undefined && hand === COLUMN_HAND.get(to)) {
+      violations.push({ from, to, hand });
+    }
+  }
+  return violations;
+}
+
 /** Join groups into a prompt: each group emitted repeat times, single spaces. */
 export function buildPrompt(groups: string[][], repeat: number): string {
   if (!Number.isInteger(repeat) || repeat < 1) {
