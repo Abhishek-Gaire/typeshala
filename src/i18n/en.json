@@ -85,6 +85,7 @@
   "menu.close": "Close",
   "about.title": "About Typeshala",
   "about.body": "Level 1 allows repeated units; Levels 2 and 3 forbid immediate repeats. Free runs are never saved.",
+  "about.platforms": "Available for Windows, macOS, Linux, and Android.",
   "about.version": "Version",
   "about.versionUnavailable": "Unknown",
   "free.hint": "Type freely. Nothing is saved.",

@@ -45,6 +45,7 @@ describe("SettingsView", () => {
     render(<SettingsView {...props()} />);
     expect(screen.getByRole("group", { name: "settings.about" })).toBeInTheDocument();
     expect(screen.getByText(/1\.0\.2/)).toBeInTheDocument();
+    expect(screen.getByText("about.platforms")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "settings.getUpdates" })).toBeInTheDocument();
   });
 
