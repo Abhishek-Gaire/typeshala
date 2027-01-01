@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/fonts.css";
 @import "./styles/themes.css";
 
 /** Single line prompt paging slide (spec 0014 AC-3). Runs only under motion-safe. */

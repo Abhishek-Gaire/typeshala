@@ -1,3 +1,11 @@
+/* Tailwind v4 maps --font-sans onto --default-font-family, which preflight
+   applies to html, so this token is the single font-stack source (issue #47). */
+@theme {
+  --font-sans:
+    "Inter Variable", "Noto Sans Devanagari Variable", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 :root {
   --color-brand: #b45309;
   --color-surface: #fafaf9;

@@ -94,18 +94,31 @@ ts_type() {
   _ts_x xdotool type --delay 25 "$1"
 }
 
+# The bundled Inter makes tesseract misread some longer words at native size
+# ("Learners" -> "Leamers"), so text lookup retries on a 2x upscale. Short
+# labels such as "OK" read better natively, hence native goes first and the
+# retry only runs when the first pass finds nothing. TSV coordinates from an
+# upscaled pass are divided back to screenshot pixels before clicking.
+TS_OCR_SCALE=2
+
+ts_ocr_image() {
+  # Echo the path of an upscaled copy of the screenshot passed as $1.
+  local src=$1
+  local up=${src%.png}-2x.png
+  magick "$src" -resize "${TS_OCR_SCALE}00%" "$up"
+  printf '%s\n' "$up"
+}
+
 ts_ocr() {
   ts_shot "${TS_RUN}/ocr.png"
   tesseract "${TS_RUN}/ocr.png" stdout 2>/dev/null
 }
 
-ts_click_text() {
-  local needle=$1
-  local tsv=$TS_RUN/ocr.tsv
-  ts_shot "${TS_RUN}/ocr.png"
-  tesseract "${TS_RUN}/ocr.png" "$TS_RUN/ocr" --psm 11 tsv 2>/dev/null
-  local match
-  match=$(awk -F '\t' -v needle="$needle" '
+# Print "x y" centre of the first exact alnum-normalized match in a TSV,
+# scaling coordinates by $3 (1 for a native image, TS_OCR_SCALE for an upscale).
+_ts_ocr_find() {
+  local needle=$1 tsv=$2 scale=$3
+  awk -F '\t' -v needle="$needle" -v scale="$scale" '
     $1 == 5 {
       word=tolower($12);
       wanted=tolower(needle);
@@ -113,10 +126,24 @@ ts_click_text() {
       gsub(/[^[:alnum:]]/, "", wanted);
       if (word != wanted) next;
       x=$7; y=$8; w=$9; h=$10;
-      printf "%d %d\n", x+w/2, y+h/2;
+      printf "%d %d\n", int((x+w/2)/scale), int((y+h/2)/scale);
       exit
     }
-  ' "$tsv")
+  ' "$tsv"
+}
+
+ts_click_text() {
+  local needle=$1
+  ts_shot "${TS_RUN}/ocr.png"
+  tesseract "${TS_RUN}/ocr.png" "$TS_RUN/ocr" --psm 11 tsv 2>/dev/null
+  local match
+  match=$(_ts_ocr_find "$needle" "$TS_RUN/ocr.tsv" 1)
+  if [ -z "$match" ]; then
+    local up
+    up=$(ts_ocr_image "${TS_RUN}/ocr.png")
+    tesseract "$up" "$TS_RUN/ocr-2x" --psm 11 tsv 2>/dev/null
+    match=$(_ts_ocr_find "$needle" "$TS_RUN/ocr-2x.tsv" "$TS_OCR_SCALE")
+  fi
   if [ -z "$match" ]; then
     echo "Text not found on screen: $needle" >&2
     return 1
