@@ -1,5 +1,5 @@
 /** Classic practice app. Only the classic shell ships (spec 0012). */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { LayoutShell } from "./components/LayoutShell";
 import { StateView } from "./components/StateView";
 import { useUiSettings } from "./hooks/useUiSettings";
@@ -155,32 +155,10 @@ export default function App() {
     }
   }
 
-  if (!ui.loaded) {
-    return (
-      <LayoutShell>
-        <StateView kind="loading" text={ui.text} />
-      </LayoutShell>
-    );
-  }
-  if (profileState === null) {
-    return (
-      <LayoutShell>
-        {profileError !== "" ? (
-          <StateView kind="error" text={ui.text} />
-        ) : (
-          <StateView kind="loading" text={ui.text} />
-        )}
-      </LayoutShell>
-    );
-  }
-
-  const activeProfile =
-    profileState.profiles.find((profile) => profile.id === profileState.activeProfileId) ??
-    profileState.profiles[0];
-  const profileAverage = profileAverages[activeProfile.id] ?? null;
-
-  return (
-    <LayoutShell fluid={view.name === "settings"}>
+  // Rendered around every branch below, at the same tree position, so it is on
+  // screen from the first frame and its animation never restarts.
+  const withSplash = (content: ReactNode) => (
+    <>
       {splash.show && (
         <SplashScreen
           text={ui.text}
@@ -189,6 +167,36 @@ export default function App() {
           leaving={splash.leaving}
         />
       )}
+      {content}
+    </>
+  );
+
+  if (!ui.loaded) {
+    return withSplash(
+      <LayoutShell>
+        <StateView kind="loading" text={ui.text} />
+      </LayoutShell>,
+    );
+  }
+  if (profileState === null) {
+    return withSplash(
+      <LayoutShell>
+        {profileError !== "" ? (
+          <StateView kind="error" text={ui.text} />
+        ) : (
+          <StateView kind="loading" text={ui.text} />
+        )}
+      </LayoutShell>,
+    );
+  }
+
+  const activeProfile =
+    profileState.profiles.find((profile) => profile.id === profileState.activeProfileId) ??
+    profileState.profiles[0];
+  const profileAverage = profileAverages[activeProfile.id] ?? null;
+
+  return withSplash(
+    <LayoutShell fluid={view.name === "settings"}>
       {ui.notice && (
         <p role="status" className="px-4 pt-2 text-sm">
           {isStringKey(ui.notice) ? ui.text(ui.notice) : ui.notice}
@@ -322,6 +330,6 @@ export default function App() {
           )}
         </ClassicShell>
       )}
-    </LayoutShell>
+    </LayoutShell>,
   );
 }
