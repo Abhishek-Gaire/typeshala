@@ -57,6 +57,8 @@ Preeti typing truth lives in `src/domain/preeti.ts`. Chart disagreements, the re
 ## UI base (spec 0003)
 
 - Tokens live in `src/styles/tokens.ts`, themes in `src/styles/themes.css`. Use short var classes like `text-(--color-ink)`.
+- Fonts are bundled local assets, never a CDN or a bare system font name. Subset variable `woff2` files plus their OFL license texts live in `src/assets/fonts/`, the `@font-face` rules live in `src/styles/fonts.css`, and the stack is the `--font-sans` token in `src/styles/themes.css` (`Inter Variable`, then `Noto Sans Devanagari Variable`, then system sans). Add a family through those files and keep the offline rule.
+- SVG files shown through `<img>` (the app icon and favicon) cannot use page `@font-face` rules. Outline their text glyphs from a bundled font instead of naming a family, as `public/typeshala_app_icon.svg` does for `क`.
 - Strings live in `src/i18n/en.json` plus `ne.json`, typed keys in `src/i18n/keys.ts`, English fallback always.
 - Shared parts live in `src/components/`, settings hook in `src/hooks/useUiSettings.ts`. Art direction lives in `design.md` plus `docs/design/`.
 - The app version is read from the Tauri shell at runtime, never written into a bundle string. No `1.0.0` style literal belongs in `src/i18n/`.
