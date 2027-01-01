@@ -42,7 +42,7 @@ export function SplashScreen({ text, version, versionState, leaving = false }: S
           : "fixed inset-0 z-50 flex items-center justify-center bg-(--color-surface) text-(--color-ink) opacity-100 transition-opacity duration-300 motion-reduce:transition-none"
       }
     >
-      <div className="flex flex-col items-center px-6 text-center">
+      <div className="splash-settle flex flex-col items-center px-6 text-center">
         <div aria-hidden="true" className="mb-10 flex gap-4">
           {KEYCAPS.map((cap, i) => (
             <span
