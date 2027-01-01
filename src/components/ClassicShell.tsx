@@ -5,7 +5,7 @@ import type { LayoutId } from "../domain/datastore";
 import type { StringKey } from "../i18n/keys";
 import type { VersionState } from "../hooks/useUiSettings";
 import { isAndroid } from "../infrastructure/platform";
-import { VersionLine } from "./VersionLine";
+import { AboutDialog } from "./AboutDialog";
 
 const SCREENS: readonly { id: ClassicScreenId; key: StringKey; icon: string }[] = [
   { id: "home", key: "classic.home", icon: "\uD83C\uDFE0" },
@@ -95,7 +95,6 @@ export function ClassicShell({
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             closeMenus();
-            setAboutOpen(false);
           }
         }}
       >
@@ -198,42 +197,14 @@ export function ClassicShell({
         </div>
       </nav>
       {aboutOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => {
+        <AboutDialog
+          version={version}
+          versionState={versionState}
+          text={text}
+          onClose={() => {
             setAboutOpen(false);
           }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={text("about.title")}
-            className={`${RAISED} w-full max-w-md bg-[#d4d0c8] p-3`}
-            onClick={(e) => {
-              e.stopPropagation();
-            }}
-          >
-            <p className="text-sm font-bold text-black">{text("about.title")}</p>
-            <VersionLine
-              version={version}
-              versionState={versionState}
-              text={text}
-              className="text-black"
-            />
-            <p className="mt-1 text-sm text-black">{text("about.body")}</p>
-            <p className="mt-1 text-sm text-black">{text("about.platforms")}</p>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => {
-                setAboutOpen(false);
-              }}
-              className={`${RAISED} mt-3 bg-[#d4d0c8] px-3 py-1 text-sm text-black`}
-            >
-              {text("menu.close")}
-            </button>
-          </div>
-        </div>
+        />
       )}
       <div
         className={

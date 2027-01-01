@@ -137,9 +137,9 @@ See `AGENTS.md` for the full contributor conventions and `CONTRIBUTING.md` for t
 
 ## Acknowledgements
 
-This project is inspired by the layout, feature set, and interaction design of the classic Windows-era Nepali typing tutor known as **Typshala / Typeshala**, and its later 64-bit-compatible rebrand, **TypeSolute**.
+This project is inspired by the layout, feature set, and interaction design of the classic Windows-era Nepali typing tutor known as **Typshala / Typeshala**.
 
-**All code in this repository is written from scratch.** No original code, binaries, fonts, or artwork from Typshala/Typeshala/TypeSolute are included or reproduced here. This project independently recreates the general layout, color-coding conventions, and drill structure observed in that software's interface — functional design patterns rather than copyrighted creative expression — as its own implementation, and claims no ownership over, and asserts no rights to, the original software, its name, or its assets.
+**All code in this repository is written from scratch.** No original code, binaries, fonts, or artwork from Typshala/Typeshala are included or reproduced here. This project independently recreates the general layout, color-coding conventions, and drill structure observed in that software's interface — functional design patterns rather than copyrighted creative expression — as its own implementation, and claims no ownership over, and asserts no rights to, the original software, its name, or its assets.
 
 The original Typshala was developed by **Softkey, Kupondole (Lalitpur)** and distributed by **Unlimited Software Network, Kantipath, Kathmandu** (© 1996 Unlimited Software Network). This project is a from-scratch recreation and is not affiliated with them.
 
