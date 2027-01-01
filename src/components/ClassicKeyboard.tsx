@@ -81,12 +81,16 @@ export function ClassicKeyboard({
                   ? sequenceCodes.flatMap((c, n) => (c === key.code ? [n + 1] : []))
                   : [];
               const queued = !active && steps.length > 0;
+              // Backspace gets extra width: its 9-letter label must fit the
+              // bundled Inter face at the 1024px verification floor (issue #47).
               const wide =
                 key.kind === "space"
                   ? "flex-[8]"
-                  : key.kind === "modifier"
-                    ? "flex-[1.8]"
-                    : "flex-1";
+                  : key.code === "Backspace"
+                    ? "flex-[2.5]"
+                    : key.kind === "modifier"
+                      ? "flex-[1.8]"
+                      : "flex-1";
               const face = `relative flex min-w-0 items-center justify-center overflow-hidden px-1 text-center leading-none text-black ${android ? "py-0.5 text-[clamp(0.6rem,1.2vw,0.9rem)]" : "py-[clamp(0.5rem,2.5vh,1.25rem)] text-[clamp(0.75rem,1.5vw,1.125rem)]"} ${wide} ${
                 pressed
                   ? press.correct
