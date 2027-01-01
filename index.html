@@ -11,13 +11,26 @@
       body {
         background: #fafaf9;
       }
-      @media (prefers-color-scheme: dark) {
-        html,
-        body {
-          background: #1c1917;
-        }
+      html.dark,
+      html.dark body {
+        background: #1c1917;
       }
     </style>
+    <script>
+      // Apply the last used theme before the first paint. Saved settings load
+      // later, and the splash must not be drawn in the wrong theme meanwhile.
+      (function () {
+        var theme = null;
+        try {
+          theme = localStorage.getItem("typeshala.theme");
+        } catch (e) {}
+        var dark =
+          theme === "dark" ||
+          (theme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
 
   <body>

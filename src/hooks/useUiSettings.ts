@@ -101,6 +101,14 @@ export function useUiSettings(): UiSettingsApi {
   }, []);
 
   useEffect(() => {
+    // Until settings load, keep the theme index.html applied.
+    if (!loaded) return;
+    try {
+      // Read by index.html on the next launch.
+      localStorage.setItem("typeshala.theme", settings.theme);
+    } catch {
+      // Storage blocked: the next launch starts from the system theme.
+    }
     const root = document.documentElement;
     const apply = (isDark: boolean) => {
       root.classList.toggle("dark", isDark);
@@ -122,7 +130,7 @@ export function useUiSettings(): UiSettingsApi {
       };
     }
     apply(settings.theme === "dark");
-  }, [settings.theme]);
+  }, [loaded, settings.theme]);
 
   const patch = useCallback((p: Partial<Settings>, silent = false) => {
     setSettings((prev) => ({ ...prev, ...p }));

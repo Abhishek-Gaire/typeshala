@@ -74,6 +74,21 @@
   }
 }
 
+/* The window appears before it reaches its maximized size. Stay blank until
+   then, so the content does not jump from the corner to the center. */
+@keyframes splash-settle-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.splash-settle {
+  animation: splash-settle-in 0.15s ease-out 0.3s both;
+}
+
 .splash-cap {
   animation: splash-cap-in 0.55s ease-out both;
 }

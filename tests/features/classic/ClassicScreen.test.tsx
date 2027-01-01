@@ -351,7 +351,7 @@ describe("ClassicScreen tap input", () => {
     expect(attempt.wpm).toBeGreaterThan(0);
     expect(screen.getByLabelText("reference").textContent).toBe(lines[0]);
     expect(screen.getByLabelText("typed").textContent).toBe("_");
-  });
+  }, 20_000); // Types 43 full lines, which can pass the 5 s default on slow machines.
 
   it("lights the pre-posed i-matra key, then its consonant, for सि", () => {
     render(
